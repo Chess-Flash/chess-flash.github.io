@@ -57,6 +57,58 @@ body.studying main{padding:0 10px;height:calc(100dvh - 66px)}
 .log .new{background:var(--acc);color:var(--accT);border-radius:99px;font-size:11px;padding:1px 8px}
 .log ul{margin:6px 0 0;padding-left:20px;color:var(--text)}.log li{margin:2px 0}
 @keyframes fade{from{opacity:0}}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:2px;padding:6px 8px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tab{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 4px;border-radius:12px;font-size:11px;font-weight:700;color:var(--mut)}
+.tab:hover{border:0;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.tab .ti{height:26px;display:flex;align-items:center;font-size:21px}
+.tab.on{color:var(--acc);outline:0;border:0;background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.tab.mid .ti i{background:var(--acc);color:var(--accT);width:44px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.tab img{width:26px;height:26px;border-radius:50%;object-fit:cover}.tab.on img{outline:2px solid var(--acc)}
+body.studying #tabbar{display:none}
+.cell{position:relative;border-radius:16px;overflow:hidden;animation:rise .4s backwards}
+.cell .tile{position:relative;z-index:1;animation:none;touch-action:pan-y;transition:translate .22s,opacity .25s,border-color .25s;height:100%}
+.cell .tile:hover{transform:none;box-shadow:0 6px 18px #0002}
+.cell.own .tile{user-select:none;-webkit-user-select:none}
+.swdel{position:absolute;top:0;bottom:0;width:92px;background:var(--bad);color:#fff;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;visibility:hidden}
+.swdel.l{left:0}.swdel.r{right:0}.swdel:hover{border:0;filter:brightness(1.1)}
+.cell[data-dir=l] .swdel.l,.cell[data-dir=r] .swdel.r{visibility:visible}
+.sidetrash{display:none;position:absolute;top:0;right:0;bottom:0;width:54px;z-index:2;background:var(--bad);color:#fff;border:0;border-radius:0 16px 16px 0;align-items:center;justify-content:center;font-size:18px}
+.sidetrash:hover{border:0;filter:brightness(1.1)}
+.selecting .cell.own .sidetrash{display:flex}.selecting .cell.own .tile{padding-right:68px}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:92vw;bottom:86px;z-index:25;display:flex;gap:12px;align-items:center;background:#24261f;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px #0005;animation:rise .25s backwards}
+.toast button{background:none;border:0;color:#ffe34d;padding:2px 6px}
+.ov.blur{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:#0005}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}.tabs2 button.on{background:var(--acc);color:var(--accT);outline:0}
+.gbtn{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;padding:11px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.fm{display:flex;flex-direction:column;gap:10px}.fm label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.linkbtn{background:none;border:0;color:var(--acc);padding:4px;font-weight:600;text-decoration:underline}
+.gate{text-align:center}.gate .ic{font-size:42px;color:var(--acc);margin:4px 0 8px}.gate .row{justify-content:center;margin-top:14px}
+.prof{max-width:520px;margin:10px auto;display:flex;flex-direction:column;gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.avwrap{align-items:center;text-align:center}
+.av{width:104px;height:104px;border-radius:50%;background:var(--acc);color:var(--accT);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;overflow:hidden;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.av img{width:100%;height:100%;object-fit:cover}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;animation:rise .4s backwards}
+.stat b{font-size:26px;line-height:1.2}.stat span{color:var(--mut);font-size:13px}.stat i{color:var(--acc);font-size:20px;margin-bottom:4px}
+.week{display:flex;gap:8px;max-width:420px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut);flex:1}
+.wd i{width:34px;height:34px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;font-size:15px}
+.wd.on i{background:var(--acc);border-color:var(--acc);color:var(--accT)}.wd.today i{border-color:var(--acc)}
+.nhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.nhead h1{font-size:30px}
+#nSearch{margin-bottom:6px}
+.nlist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nlist .cell{border-radius:0;animation:none;border-top:1px solid var(--line)}.nlist .cell:first-child{border-top:0}
+.cell .tile.nrow{padding:11px 14px;border:0;border-radius:0;gap:2px;cursor:pointer;background:var(--card)}
+.cell .tile.nrow:hover{box-shadow:none;background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.nrow b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nsub{display:flex;gap:10px;color:var(--mut);font-size:14px;min-width:0}.nsub span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nsub .nd{flex:none;opacity:.8}
+.ib.ibp{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+#nText{display:block;width:100%;min-height:55dvh;border:0;background:var(--card);border-radius:14px;padding:16px;font-size:17px;line-height:1.5;resize:none;overflow:hidden}
+#nText:focus{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.nmeta{text-align:center;color:var(--mut);font-size:12px;margin-bottom:8px}
+.infol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
@@ -81,10 +133,10 @@ body.studying main{padding:0 10px;height:calc(100dvh - 66px)}
 header{display:flex;align-items:center;gap:8px;max-width:1000px;margin:auto;padding:14px 16px}
 .logo{font-size:22px;font-weight:800;margin-right:auto;display:flex;gap:9px;align-items:center}
 .streak{font-weight:800;padding:8px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}.streak.hot{color:#e8741a;border-color:#e8741a}.streak i{margin-right:3px}.bump{animation:pop .6s}.logo em{font-style:normal;color:var(--acc)}.logo .front{transition:transform .35s;transform-origin:21px 25px}.logo:hover .front{transform:rotate(-10deg)}
-main{max-width:1000px;margin:auto;padding:4px 16px 60px}
+main{max-width:1000px;margin:auto;padding:4px 16px 100px}
 </style>
 <header><div class="logo"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="13" y="4" width="28" height="36" rx="7" fill="#b9cf98" transform="rotate(12 27 22)"/><g class="front"><rect x="6" y="6" width="30" height="38" rx="7" fill="#4f7d2d"/><path d="M24.500 11 12 28h8.500l-2.500 12L30.500 23H22z" fill="#ffe34d" stroke="#2f4d18" stroke-width="1.5" stroke-linejoin="round"/></g></svg><span>Chess<em>Flash</em></span></div>
-<span id="streak" class="streak"></span><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button><button id="navHome" aria-label="My cards"><i class="fa-solid fa-house"></i><span class="hs"> My cards</span></button><button id="navCreate" class="p"><i class="fa-solid fa-plus"></i><span class="hs"> Create</span></button></header>
+<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
 <main>
 <style>
 .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
@@ -119,7 +171,7 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 <h2>Share or back up</h2>
 <div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button></div>
 <div id="importBox" hidden style="margin-top:10px"><textarea id="importText" rows="3" placeholder="Paste a ChessFlash code here"></textarea><div class="row" style="margin-top:8px"><button id="doImport" class="p">Import cards</button></div></div>
-<p id="homeMsg" class="note" role="status"></p><p id="saveNote" class="note"></p>
+<p id="homeMsg" class="note" role="status"></p><p class="note"><span id="saveNote"></span> <button id="noteSign" class="linkbtn" hidden>Sign up or log in</button></p>
 </section>
 <style>
 .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
@@ -228,16 +280,105 @@ section:not([hidden]){animation:rise .3s backwards}
 <div class="row"><button id="stPrev">Previous</button><button id="stNext" class="p">Next</button><button id="stExit">Exit</button></div>
 </div></div>
 </section>
+<section id="notes" hidden>
+<div class="nhead"><h1>Notes</h1><div class="row"><button id="nInfo" class="ib" aria-label="About Notes" title="About Notes"><i class="fa-solid fa-circle-info"></i></button><button id="nNew" class="ib ibp" aria-label="New note" title="New note"><i class="fa-solid fa-pen-to-square"></i></button></div></div>
+<input id="nSearch" type="search" placeholder="Search notes" aria-label="Search notes">
+<div id="nList"></div>
+<p class="note" id="nCount" style="text-align:center"></p>
+</section>
+<section id="note" hidden>
+<div class="nhead"><button id="nBack"><i class="fa-solid fa-chevron-left"></i> Notes</button><div class="row" style="align-items:center"><span class="note" id="nSaved" role="status"></span><button id="nDel" class="ib" aria-label="Delete note" title="Delete note"><i class="fa-solid fa-trash"></i></button></div></div>
+<div class="nmeta" id="nMeta"></div>
+<textarea id="nText" placeholder="Start typing…" aria-label="Note"></textarea>
+</section>
+<section id="progress" hidden>
+<h1>Your progress</h1>
+<div class="stats" id="pgStats"></div>
+<h2>Last 7 days</h2>
+<div class="week" id="week"></div>
+<p class="note">A day counts when you get at least one answer right.</p>
+</section>
+<section id="profile" hidden>
+<div class="prof">
+<div class="pcard avwrap">
+<div class="av" id="pfAv"></div>
+<div><b id="pfName" style="font-size:22px"></b><div class="note" id="pfUser"></div><div class="note" id="pfMail"></div></div>
+<div class="row" style="justify-content:center"><button id="pfPhoto"><i class="fa-solid fa-camera"></i> Change photo</button><button id="pfPhotoX" hidden>Remove photo</button></div>
+<input type="file" id="pfFile" accept="image/*" hidden>
+</div>
+<div class="pcard fm">
+<label>Display name<input id="pfNameIn" maxlength="40" autocomplete="name"></label>
+<label>Username<input id="pfUserIn" maxlength="21" autocomplete="username" placeholder="letters, numbers and _"></label>
+<div class="err" id="pfErr" role="alert"></div><div class="note" id="pfOk" role="status"></div>
+<button id="pfSave" class="p">Save changes</button>
+</div>
+<div class="pcard">
+<div class="row"><button id="pfProg"><i class="fa-solid fa-chart-simple"></i> Progress</button><button id="pfSet"><i class="fa-solid fa-gear"></i> Settings</button><button id="pfOut"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div>
+<p class="note" id="pfNote" style="margin:0"></p>
+</div>
+</div>
+</section>
 </main>
+<nav id="tabbar" aria-label="Main">
+<button class="tab on" data-tab="home"><span class="ti"><i class="fa-solid fa-house"></i></span>Home</button>
+<button class="tab" data-tab="notes"><span class="ti"><i class="fa-solid fa-note-sticky"></i></span>Notes</button>
+<button class="tab mid" data-tab="create"><span class="ti"><i class="fa-solid fa-plus"></i></span>Create</button>
+<button class="tab" data-tab="profile"><span class="ti" id="tabAva"><i class="fa-solid fa-user"></i></span>Profile</button>
+</nav>
+<div id="toast" class="toast" role="status" hidden><span id="toastT"></span><button id="toastB">Undo</button></div>
 <div id="ovSet" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Settings">
 <h3><span>Settings</span><button data-close aria-label="Close">✕</button></h3>
 <div class="set"><div><b>Sound</b><small>Soft ding on correct answers</small></div><button id="tgSound" class="tg" aria-label="Sound" aria-pressed="true"></button></div>
+<div class="set"><div><b>Confetti</b><small>Celebrate when you solve a card</small></div><button id="tgConf" class="tg" aria-label="Confetti" aria-pressed="true"></button></div>
 <div class="set"><div><b>Moving background pieces</b><small>Turn off to keep them still</small></div><button id="tgMove" class="tg" aria-label="Moving background pieces" aria-pressed="true"></button></div>
 <div class="set" style="display:block"><b>Background colors</b><div class="pals" id="pals"></div></div>
 </div></div>
 <div id="ovLog" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Update log">
 <h3><span>Update log</span><button data-close aria-label="Close">✕</button></h3><div id="logList"></div></div></div>
+<div id="ovNInfo" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="About Notes">
+<h3><span>About Notes</span><button data-close aria-label="Close">✕</button></h3>
+<ul class="infol">
+<li>Write anything you like: openings you are learning, mistakes to avoid, ideas for your next game.</li>
+<li>Tap the pencil to start a new note. The first line becomes the title.</li>
+<li>Notes save as you type. Tap a note to edit it.</li>
+<li>Swipe a note left or right, or tap the trash can inside it, to delete it. You can undo right after.</li>
+<li>Signed in: your notes are saved to your account like your cards. Not signed in: they are only saved in this browser.</li>
+</ul></div></div>
+<div id="ovGate" class="ov blur" hidden><div class="modal gate" role="dialog" aria-modal="true" aria-label="Sign in needed">
+<h3><span></span><button data-close aria-label="Close">✕</button></h3>
+<div class="ic"><i class="fa-solid fa-user-lock"></i></div>
+<b style="font-size:20px">Profile</b>
+<p class="note">You need to sign up or log in first to use your profile.</p>
+<div class="row"><button id="gUp" class="p">Sign up</button><button id="gIn">Log in</button></div>
+</div></div>
+<div id="ovWarn" class="ov blur" hidden><div class="modal gate" role="dialog" aria-modal="true" aria-label="You are not signed in">
+<h3><span></span><button data-close aria-label="Close">✕</button></h3>
+<div class="ic"><i class="fa-solid fa-triangle-exclamation"></i></div>
+<b style="font-size:20px">You're not signed in</b>
+<p class="note">Your cards are only saved in this browser. If you clear your browsing history or site data, you can lose them. Sign in to keep them safe.</p>
+<div class="row"><button id="wSign" class="p">Sign in</button><button id="wOk">Ok, I understand</button></div>
+<button id="wNever" class="linkbtn" style="margin-top:10px">Don't ask again</button>
+</div></div>
+<div id="ovAuth" class="ov blur" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Account">
+<h3><span id="auTitle">Sign up</span><button data-close aria-label="Close">✕</button></h3>
+<div id="auReal">
+<div class="tabs2"><button id="auTabUp" type="button">Sign up</button><button id="auTabIn" type="button">Log in</button></div>
+<button id="auGoogle" type="button" class="gbtn"><i class="fa-brands fa-google"></i> Continue with Google</button>
+<div class="or">or use any email</div>
+<form id="auForm" class="fm" novalidate>
+<label id="auNameW">Display name<input id="auName" autocomplete="name" maxlength="40"></label>
+<label>Email<input id="auEmail" type="email" autocomplete="email"></label>
+<label>Password<input id="auPass" type="password" autocomplete="current-password"></label>
+<div class="err" id="auErr" role="alert"></div><div class="note" id="auOk" role="status"></div>
+<button type="submit" id="auGo" class="p">Create account</button>
+<button type="button" id="auForgot" class="linkbtn">Forgot password?</button>
+</form>
+</div>
+<div id="auPrev" hidden><p class="note">You're looking at ChessFlash inside Claude. Real sign up and log in (Google or any email) work on the live website once it is connected. Here you can try the profile with a demo account.</p><button id="auDemo" class="p">Try the demo account</button></div>
+<div id="auNone" hidden><p class="note" id="auNoneT"></p></div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
@@ -311,7 +452,9 @@ function mover(B,el,getGame,canMove,done){
   drag(a,b){if(!canMove()||!b||el.querySelector('button'))return;if(!tryMove(a,b)){B.sel=null;B.dots=[];B.draw()}}}}
 
 /* navigation + home */
-function show(id){document.body.classList.toggle('studying',id=='study');for(const s of ['home','pick','editor','study'])$(s).hidden=s!=id;window.scrollTo(0,0)}
+const SECS=['home','pick','editor','study','profile','progress','notes','note'];
+function show(id){if(!$('note').hidden&&id!='note')leaveNote();document.body.classList.toggle('studying',id=='study');for(const s of SECS)$(s).hidden=s!=id;window.scrollTo(0,0);
+ const t={home:'home',notes:'notes',note:'notes',pick:'create',editor:'create',profile:'profile'}[id];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t))}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 let off=new Set(),selecting=false;
 try{off=new Set(JSON.parse(localStorage.getItem('chessflash.off'))||[])}catch(e){}
@@ -319,23 +462,50 @@ function saveOff(){try{localStorage.setItem('chessflash.off',JSON.stringify([...
 const allCards=()=>[...cards,...SAMPLES];
 function syncSel(){const n=allCards().filter(c=>!off.has(c.id)).length;
  $('selCount').textContent=n+(n==1?' card':' cards');$('studyBtn').disabled=!n}
-function tile(c,own){const t=el('div',null,'tile'+(off.has(c.id)?' off':''));
+function tile(c,own){const cell=el('div',null,'cell'+(own?' own':''));
+ const t=el('div',null,'tile'+(off.has(c.id)?' off':''));
  const l=el(selecting?'label':'div',null,'pickrow'),k=el('input');k.type='checkbox';k.checked=!off.has(c.id);
  k.onchange=()=>{k.checked?off.delete(c.id):off.add(c.id);t.classList.toggle('off',!k.checked);saveOff();syncSel()};
  l.append(k,document.createTextNode(KIND[c.type]));if(!own)l.append(el('span','Example'));
  t.append(l,el('b',c.q));
  const r=el('div',null,'row'),s=el('button','Study');s.onclick=()=>startStudy([c]);r.append(s);
  const e=el('button',own?'Edit':'Customize');e.onclick=()=>openEditor(c.type,c,own);r.append(e);
- if(own){const d=el('button','Delete');d.onclick=()=>{if(d.dataset.sure){remove(c.id)}else{d.dataset.sure=1;d.textContent='Tap again to delete';setTimeout(()=>{delete d.dataset.sure;d.textContent='Delete'},3000)}};r.append(d)}
- t.append(r);return t}
+ t.append(r);
+ if(own){const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete card');b.onclick=()=>delCard(c.id);return b};
+  const st=el('button',null,'sidetrash');st.innerHTML='<i class="fa-solid fa-trash"></i>';st.setAttribute('aria-label','Delete card');st.onclick=()=>delCard(c.id);
+  cell.append(mk('l'),mk('r'),t,st);swipe(cell,t)}else cell.append(t);
+ return cell}
+function swipe(cell,t,can=()=>!selecting){const W=92;let sx=0,sy=0,base=0,pos=0,mode=null,id=-1,sup=false;
+ const set=(x,anim)=>{pos=x;t.style.transition=anim?'':'none';t.style.translate=x+'px 0';if(x)cell.dataset.dir=x>0?'l':'r'};
+ const close=()=>{set(0,true);delete cell.dataset.open;setTimeout(()=>{if(!pos&&!cell.dataset.open)delete cell.dataset.dir},260)};
+ cell._close=close;
+ t.addEventListener('pointerdown',e=>{if(!can()||e.button>0)return;sx=e.clientX;sy=e.clientY;base=pos;mode=cell.dataset.open?'close':null;id=e.pointerId});
+ t.addEventListener('pointermove',e=>{if(e.pointerId!=id||mode=='close'||mode=='v')return;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(!mode){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){mode='h';try{t.setPointerCapture(id)}catch(x){}}else{if(Math.abs(dy)>8)mode='v';return}}
+  set(Math.max(-W,Math.min(W,base+dx)),false)});
+ const end=e=>{if(e.pointerId!=id)return;id=-1;
+  if(mode=='close'){close();sup=true;setTimeout(()=>sup=false,80)}
+  else if(mode=='h'){const o=pos<-W/2?-W:pos>W/2?W:0;if(o){set(o,true);cell.dataset.open=1}else close();sup=true;setTimeout(()=>sup=false,80)}
+  mode=null};
+ t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+ t.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault()}},true)}
+document.addEventListener('pointerdown',e=>document.querySelectorAll('.cell[data-open]').forEach(c=>{if(!c.contains(e.target))c._close()}),true);
+let toastT=0;
+function toast(msg,undo){const t=$('toast');$('toastT').textContent=msg;$('toastB').hidden=!undo;$('toastB').onclick=()=>{t.hidden=true;undo&&undo()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
+async function delCard(id){const i=cards.findIndex(c=>c.id==id);if(i<0)return;const c=cards[i];await remove(id);
+ toast('Card deleted',()=>{cards.splice(Math.min(i,cards.length),0,c);persist(c);renderHome()})}
 function renderHome(){const m=$('all');m.textContent='';
  m.classList.toggle('selecting',selecting);$('selAll').hidden=$('selNone').hidden=!selecting;$('selMode').textContent=selecting?'Done':'Select';$('selMode').classList.toggle('p',selecting);
  cards.forEach(c=>m.append(tile(c,true)));SAMPLES.forEach(c=>m.append(tile(c,false)));syncSel();
- $('saveNote').textContent=col?'Your cards are saved to your account and are private to you.':'Your cards are saved in this browser.'}
+ const fb=ACCT.mode=='firebase';
+ $('saveNote').textContent=fb&&ACCT.user?'Your cards are saved to your account.':col?'Your cards are saved to your Claude account and are private to you.':'Your cards are only saved in this browser.'+(fb?' Sign in to keep them safe.':'');
+ $('noteSign').hidden=!(fb&&!ACCT.user)}
 async function persist(c){pending.add(c.id);savePending();localSave();if(col)try{await col.doc(c.id).set({json:JSON.stringify(c)});pending.delete(c.id);savePending()}catch(e){$('homeMsg').textContent='Couldn\'t sync to your account. The card is kept in this browser.'}}
 async function remove(id){cards=cards.filter(c=>c.id!=id);pending.delete(id);savePending();localSave();renderHome();if(col)try{await col.doc(id).delete()}catch(e){$('homeMsg').textContent='Couldn\'t delete from your account. Try again later.'}}
-$('navHome').onclick=()=>{show('home');renderHome()};
-$('navCreate').onclick=()=>show('pick');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;
+ if(t=='home'){show('home');renderHome()}else if(t=='create')show('pick');
+ else if(t=='notes'){if(!$('note').hidden)closeNote();else{drawNotes();show('notes')}}
+ else if(ACCT.user)openProfile();else{openOv('ovGate');goProfile=true}});
 document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openEditor(b.dataset.new));
 $('selMode').onclick=()=>{selecting=!selecting;renderHome()};
 $('selAll').onclick=()=>{off.clear();saveOff();renderHome()};
@@ -423,62 +593,63 @@ const play=mover(SB,$('stBoard'),()=>SG,()=>deck[idx]?.type=='puzzle'&&!busy&&st
  feedback(true,'✓ Correct move, keep going.',true);ding();busy=true;
  timer=setTimeout(()=>{const r=c.line[step++];mv(SG,r);SB.map=toMap(SG.fen().split(' ')[0]);SB.last=[r.slice(0,2),r.slice(2,4)];busy=false;SB.draw()},600)});
 let AC=null;
-const SET0={sound:true,move:true,pal:'green'};let SET={...SET0};
+const SET0={sound:true,confetti:true,move:true,pal:'green'};let SET={...SET0};
 try{SET={...SET0,...JSON.parse(localStorage.getItem('chessflash.settings'))}}catch(e){}
 function ding(){if(!SET.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
  [880,1318.5].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.07,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.6);
   o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.65)})}catch(e){}}
-/* daily streak */
+/* stats + daily streak */
 const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function streak(){let s={last:'',count:0};try{s=JSON.parse(localStorage.getItem('chessflash.streak'))||s}catch(e){}
- const y=new Date();y.setDate(y.getDate()-1);
- return{...s,live:s.last==day(new Date())||s.last==day(y),today:s.last==day(new Date())}}
-function hit(){const s=streak(),t=day(new Date());if(s.today)return;
- const n=s.live?s.count+1:1;try{localStorage.setItem('chessflash.streak',JSON.stringify({last:t,count:n}))}catch(e){}
- drawStreak(true)}
-function drawStreak(pop){const s=streak(),n=s.live?s.count:0,e=$('streak');
+const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
+let ST={days:[],right:0,wrong:0,best:0};
+try{const o=JSON.parse(localStorage.getItem('chessflash.stats'));if(o)ST={...ST,...o}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('chessflash.streak'));if(o&&o.count&&!ST.days.length){const b=new Date(o.last+'T12:00:00');for(let i=0;i<o.count;i++){const d=new Date(b);d.setDate(b.getDate()-i);ST.days.push(day(d))}ST.days.sort();ST.best=Math.max(ST.best,o.count)}}catch(e){}
+function streak(){const s=new Set(ST.days),t=s.has(dayAgo(0)),st=t?0:s.has(dayAgo(1))?1:-1;let n=0;if(st>=0)while(s.has(dayAgo(st+n)))n++;return{count:n,today:t}}
+function saveStats(){try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}pushUser({stats:ST})}
+function score(ok){ok?ST.right++:ST.wrong++;saveStats()}
+function hit(){if(streak().today)return;ST.days=[...new Set([...ST.days,dayAgo(0)])].sort().slice(-400);ST.best=Math.max(ST.best,streak().count);saveStats();drawStreak(true)}
+function drawStreak(pop){const s=streak(),n=s.count,e=$('streak');
  e.innerHTML='<i class="fa-solid fa-fire"></i> '+n;e.className='streak'+(s.today?' hot':'');
  e.title=s.today?'Streak kept for today!':n?'Get one correct answer today to keep your streak':'Get a correct answer to start a streak';
  $('streakNote').textContent=s.today?'Streak safe for today. Come back tomorrow!':n?'Get one correct answer today to keep your '+n+'-day streak.':'Get a correct answer to start your streak.';
  if(pop)replay(e,'bump')}
+function drawProgress(){const s=streak(),tot=ST.right+ST.wrong,g=$('pgStats');g.textContent='';
+ [['fa-fire',s.count,'Day streak'],['fa-trophy',Math.max(ST.best,s.count),'Best streak'],['fa-circle-check',ST.right,'Correct answers'],['fa-bullseye',tot?Math.round(ST.right/tot*100)+'%':'–','Accuracy'],['fa-layer-group',cards.length,'Your cards']].forEach(([ic,v,l])=>{const d=el('div',null,'stat');d.append(el('i',null,'fa-solid '+ic),el('b',String(v)),el('span',l));g.append(d)});
+ const w=$('week');w.textContent='';const set=new Set(ST.days);
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const x=el('div',null,'wd'+(set.has(day(d))?' on':'')+(i==0?' today':''));x.append(el('i',null,'fa-solid fa-check'),el('span',d.toLocaleDateString(undefined,{weekday:'short'})));w.append(x)}}
 const PALS=[['green','Green','#4f7d2d'],['blue','Blue','#3a7cc4'],['purple','Purple','#8250c4'],['sunset','Sunset','#e0762a'],['wood','Wood','#9a6a3a'],['gray','Gray','#6d7480'],['none','None','transparent']];
 function applySet(){document.body.dataset.pal=SET.pal;document.querySelector('.bg').hidden=SET.pal=='none';document.querySelector('.bg').classList.toggle('still',!SET.move);
- $('tgSound').setAttribute('aria-pressed',SET.sound);$('tgMove').setAttribute('aria-pressed',SET.move&&SET.pal!='none');$('tgMove').disabled=SET.pal=='none';
+ $('tgSound').setAttribute('aria-pressed',SET.sound);$('tgConf').setAttribute('aria-pressed',SET.confetti);$('tgMove').setAttribute('aria-pressed',SET.move&&SET.pal!='none');$('tgMove').disabled=SET.pal=='none';
  $('pals').textContent='';PALS.forEach(([k,n,c])=>{const b=el('button',null,SET.pal==k?'on':''),d=el('i');d.style.background=k=='none'?'repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)':c;b.append(d,document.createTextNode(k=='none'?'No background':n));b.onclick=()=>{SET.pal=k;saveSet()};$('pals').append(b)})}
-function saveSet(){try{localStorage.setItem('chessflash.settings',JSON.stringify(SET))}catch(e){}applySet()}
+function saveSet(push=true){try{localStorage.setItem('chessflash.settings',JSON.stringify(SET))}catch(e){}applySet();if(push)pushUser({settings:SET})}
 $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
+$('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[
-['19 Dec 2026','Chess.com style moves',['Legal moves show as a dot in the middle of a square, and captures as a ring, so pieces never get covered.','The possible moves show while you drag, and the square you hover over is outlined.','Dragging works with touch on phones.','Fixed squares shrinking into small dots when you touched a piece.']],
-['19 Dec 2026','Puzzle fixes',['Pieces now follow your finger or mouse when you drag them.','Wrong moves reset faster and the red message clears.']],
-['19 Dec 2026','Settings and update log',['New settings (gear icon): sound on/off, still or moving background pieces, and background colors or no background.','This update log.']],
-['18 Dec 2026','Phone screen',['The study screen now fits on one phone screen without scrolling.']],
-['18 Dec 2026','Sound, streak and feedback',['Soft ding on every correct answer.','Daily streak: one correct answer a day keeps it alive.','The big green check only shows on the last move of a puzzle.','The button says Skip until you get it right, then Next.','"I got it wrong" says "You\'ll get it next time.."']],
-['17 Dec 2026','Select, saving and background',['Select button for choosing which cards to study.','Fix so cards made while the page was loading are not lost.','Chessboard background with floating pieces.']],
-['17 Dec 2026','One list, feedback and animations',['All cards in one list with tick boxes and a big Study button.','Green check or red cross for correct and wrong answers.','New logo and more animations.']],
-['17 Dec 2026','First version',['Question, chess board and interactive puzzle cards.','Create and customize your own cards, plus example cards.']]];
-function openOv(id){const o=$(id);o.hidden=false;o.querySelector('[data-close]').focus()}
-function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
+['Update 2','19 Dec 2026',['Bottom taskbar: Home, Notes, Create and Profile.','Notes: write, edit and delete notes, like Apple Notes. Search them, and tap the info icon to learn how it works.','Delete cards: swipe a card left or right, or turn on Select and tap the red button on its side. You can undo.','Sign up and log in with Google or any email, plus a Profile page with photo, display name, username, settings and sign out.','When you are signed in, your cards, streak and settings are saved to your account.','A warning when you are not signed in, with Sign in, Ok I understand and Don\'t ask again.','Settings: turn confetti on or off.','New Progress page (tap the flame at the top, or open it from Profile): streak, best streak, correct answers, accuracy and the last 7 days.']],
+['Update 1','17-19 Dec 2026',['Question, chess board and interactive puzzle cards, with Create, Customize and example cards.','All cards in one list, a Select button and a big Study button.','Green check and red cross feedback, soft ding, confetti, more animations and a new logo.','Daily streak, Skip and Next buttons, and chessboard backgrounds.','Settings: sound, moving background pieces, background colors, and this update log.','Chess.com style moves (dots and rings), pieces that follow your finger, and touch dragging on phones.','The study screen fits on one phone screen.']]];
+function openOv(id){const o=$(id);o.hidden=false;(o.querySelector('.p')||o.querySelector('[data-close]')).focus()}
+function closeOv(){if(!$('ovWarn').hidden)try{sessionStorage.setItem('cf.warned','1')}catch(e){}goProfile=false;document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
 document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('pointerdown',e=>{if(e.target==o)closeOv()});o.querySelector('[data-close]').onclick=closeOv});
 addEventListener('keydown',e=>{if(e.key=='Escape')closeOv()});
 $('btnSet').onclick=()=>openOv('ovSet');
 const seen=()=>{try{return localStorage.getItem('chessflash.seenlog')}catch(e){return null}};
 const dotOn=()=>{$('btnLog').querySelector('.dot').hidden=seen()==LOG[0][0]+LOG[0][1]};
-$('btnLog').onclick=()=>{const l=$('logList');l.textContent='';LOG.forEach(([d,t,items],i)=>{const e=el('div',null,'log'),h=el('b',t),m=el('time',d);h.append(m);if(i==0&&seen()!=d+t)h.append(el('span','New','new'));e.append(h);const u=el('ul');items.forEach(x=>u.append(el('li',x)));e.append(u);l.append(e)});
+$('btnLog').onclick=()=>{const l=$('logList');l.textContent='';LOG.forEach(([t,d,items],i)=>{const e=el('div',null,'log'),h=el('b',t),m=el('time','('+d+')');h.append(m);if(i==0&&seen()!=t+d)h.append(el('span','New','new'));e.append(h);const u=el('ul');items.forEach(x=>u.append(el('li',x)));e.append(u);l.append(e)});
  try{localStorage.setItem('chessflash.seenlog',LOG[0][0]+LOG[0][1])}catch(e){}dotOn();openOv('ovLog')};
 applySet();dotOn();
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function replay(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
-function feedback(ok,t,quiet){const f=$('stFb');f.textContent=t;f.className='fb';void f.offsetWidth;f.classList.add(ok?'good':'wrong');
+function feedback(ok,t,quiet){const f=$('stFb');f.textContent=t;f.className='fb';void f.offsetWidth;f.classList.add(ok?'good':'wrong');if(!ok)score(false);
  if(!ok)replay(document.querySelector('#stSplit .stage'),'shake');
  if(!quiet&&deck[idx].type!='question'){const b=$('stBoard');b.querySelector('.mark')?.remove();
   const m=el('div',null,'mark '+(ok?'good':'wrong'));m.append(el('span',ok?'✓':'✕'));b.append(m);setTimeout(()=>m.remove(),1100)}}
-function confetti(){if(calm.matches)return;for(let i=0;i<50;i++){const d=el('i',null,'conf');
+function confetti(){if(!SET.confetti||calm.matches)return;for(let i=0;i<50;i++){const d=el('i',null,'conf');
  d.style.cssText='left:'+Math.random()*97+'%;background:'+['#81b64c','#ffe34d','#e56b5f','#4a9fe0'][i%4]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+Math.random()*.3+'s';
  document.body.append(d);setTimeout(()=>d.remove(),3300)}}
 function setNext(ok){$('stNext').textContent=!ok?'Skip':idx==deck.length-1?'Finish':'Next'}
-function win(t){setNext(true);feedback(true,t);confetti();ding();hit();finish(null)}
+function win(t){setNext(true);feedback(true,t);confetti();ding();score(true);hit();finish(null)}
 function finish(t){if(t!=null){$('stFb').textContent=t;$('stFb').className='fb'}const c=deck[idx];if(c.x){$('stAns').textContent=c.x;$('stAns').hidden=false}}
 function startStudy(l){deck=l;idx=0;show('study');showCard()}
 function showCard(){clearTimeout(timer);busy=false;const c=deck[idx],b=$('stBody');b.textContent='';
@@ -499,28 +670,202 @@ function showCard(){clearTimeout(timer);busy=false;const c=deck[idx],b=$('stBody
    else{k.classList.add('no');k.disabled=true;feedback(false,'✕ Incorrect. Try again.')}};b.append(k)})}
  else{const k=el('button','Show answer');k.onclick=()=>{k.remove();$('stAns').textContent=c.a+(c.x?'\n\n'+c.x:'');$('stAns').hidden=false;
   const r=el('div',null,'row'),y=el('button','✓ I got it right'),n=el('button','✕ I got it wrong');
-  y.onclick=()=>{setNext(true);feedback(true,'✓ Correct!');confetti();ding();hit()};n.onclick=()=>{setNext(false);feedback(false,'✕ You\'ll get it next time..')};r.append(y,n);b.append(r)};b.append(k)}}
+  y.onclick=()=>{setNext(true);feedback(true,'✓ Correct!');confetti();ding();score(true);hit()};n.onclick=()=>{setNext(false);feedback(false,'✕ You\'ll get it next time..')};r.append(y,n);b.append(r)};b.append(k)}}
 $('stPrev').onclick=()=>{idx--;showCard()};
 $('stNext').onclick=()=>{if(idx<deck.length-1){idx++;showCard()}else $('stExit').click()};
 $('stExit').onclick=()=>{clearTimeout(timer);show('home');renderHome()};
 
-renderHome();drawStreak();
+/* accounts */
+const ACCT={mode:'none',user:null,ready:false,fail:false};
+const FBC=window.CHESSFLASH_FIREBASE||{};
+let FA=null,FS=null,unsubU=null,unsubC=null,unsubN=null,uFirst=true,anon=false,goProfile=false,pushT=0,pushBuf={},authTab='up';
+const OWN='chessflash.owner';
+const getOwner=()=>{try{return localStorage.getItem(OWN)||''}catch(e){return ''}};
+const setOwner=v=>{try{v?localStorage.setItem(OWN,v):localStorage.removeItem(OWN)}catch(e){}};
+function flushPush(){clearTimeout(pushT);if(!ACCT.user||!FS||!Object.keys(pushBuf).length)return Promise.resolve();const b=JSON.parse(JSON.stringify(pushBuf));pushBuf={};return FS.collection('users').doc(ACCT.user.uid).set(b,{merge:true}).catch(()=>{})}
+function pushUser(o){if(ACCT.mode!='firebase'||!ACCT.user||!FS)return;Object.assign(pushBuf,o);clearTimeout(pushT);pushT=setTimeout(flushPush,500)}
+const normStats=o=>({days:Array.isArray(o.days)?o.days:[],right:+o.right||0,wrong:+o.wrong||0,best:+o.best||0});
+const mergeStats=(a,b)=>{a=normStats(a);b=normStats(b);return{days:[...new Set([...a.days,...b.days])].sort().slice(-400),right:a.right+b.right,wrong:a.wrong+b.wrong,best:Math.max(a.best,b.best)}};
+function wipeLocal(){notes=[];npending.clear();nSaveLocal();drawNotes();cards=[];pending.clear();savePending();localSave();ST={days:[],right:0,wrong:0,best:0};try{localStorage.removeItem('chessflash.stats');localStorage.removeItem('chessflash.streak')}catch(e){}drawStreak()}
+function cardsHandler(c){let first=true;return s=>{
+ const remote=s.docs.map(d=>{try{const x=JSON.parse(d.data().json);return valid(x)?x:null}catch(e){return null}}).filter(Boolean);
+ if(s.metadata?.fromCache)return;
+ const was=first;first=false;col=c;
+ const wait=cards.filter(x=>pending.has(x.id)||(was&&!remote.length));
+ const ids=new Set(wait.map(x=>x.id));
+ cards=[...wait,...remote.filter(x=>!ids.has(x.id))].sort((a,b)=>a.id<b.id?1:-1);localSave();
+ if(was)wait.forEach(persist);
+ renderHome()}}
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function startAuth(){
+ if(FBC.apiKey){ACCT.mode='firebase';
+  try{const B='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(B+'firebase-app-compat.js');await Promise.all([loadJs(B+'firebase-auth-compat.js'),loadJs(B+'firebase-firestore-compat.js')]);
+   firebase.initializeApp(FBC);FA=firebase.auth();FS=firebase.firestore();FA.onAuthStateChanged(onFbUser)}
+  catch(e){ACCT.mode='none';ACCT.fail=true;ACCT.ready=true;drawAcct();renderHome()}}
+ else if(window.claude?.use){ACCT.mode='preview';try{ACCT.user=JSON.parse(localStorage.getItem('chessflash.demo'))}catch(e){}ACCT.ready=true;drawAcct()}
+ else{ACCT.ready=true;drawAcct()}}
+function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&unsubN();unsubU=unsubC=unsubN=null;
+ if(!u){ACCT.user=null;if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;drawAcct();renderHome();maybeWarn();return}
+ const own=getOwner();anon=!own;if(own&&own!=u.uid)wipeLocal();setOwner(u.uid);
+ ACCT.user={uid:u.uid,email:u.email||'',name:u.displayName||'',username:'',photo:'',gphoto:u.photoURL||''};uFirst=true;
+ const uref=FS.collection('users').doc(u.uid);
+ unsubU=uref.onSnapshot(onUserDoc,()=>{});
+ const c=uref.collection('cards');unsubC=c.onSnapshot(cardsHandler(c),()=>{$('homeMsg').textContent='Couldn\'t load your cards from your account. The database rules may not be set up yet.'});
+ const nc=uref.collection('notes');unsubN=nc.onSnapshot(notesHandler(nc),()=>{});
+ afterSignIn();drawAcct();renderHome()}
+function onUserDoc(s){if(s.metadata&&s.metadata.hasPendingWrites)return;const u=ACCT.user;if(!u)return;const d=(s.exists?s.data():null)||{};
+ if(d.displayName!=null)u.name=d.displayName;u.username=d.username||'';u.photo=d.photo||'';
+ if(uFirst){uFirst=false;if(d.stats)ST=anon?mergeStats(d.stats,ST):normStats(d.stats);if(d.settings)SET={...SET0,...d.settings};
+  try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}saveSet(false);pushUser({stats:ST,settings:SET})}
+ else{if(d.stats){ST=normStats(d.stats);try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}}if(d.settings){SET={...SET0,...d.settings};saveSet(false)}}
+ drawStreak();drawAcct();if(!$('progress').hidden)drawProgress()}
+function afterSignIn(){const go=goProfile;closeOv();if(go||!$('profile').hidden)openProfile()}
+function maybeWarn(){if(ACCT.mode!='firebase'||!ACCT.ready||ACCT.user)return;let no='',ses='';try{no=localStorage.getItem('chessflash.noask');ses=sessionStorage.getItem('cf.warned')}catch(e){}if(no||ses)return;
+ setTimeout(()=>{if(ACCT.user||document.body.classList.contains('studying')||[...document.querySelectorAll('.ov')].some(o=>!o.hidden))return;openOv('ovWarn')},1200)}
+$('wSign').onclick=()=>openAuth('up');
+$('wOk').onclick=closeOv;
+$('wNever').onclick=()=>{try{localStorage.setItem('chessflash.noask','1')}catch(e){}closeOv()};
+$('noteSign').onclick=()=>openAuth('up');
+$('gUp').onclick=()=>{openAuth('up');goProfile=true};
+$('gIn').onclick=()=>{openAuth('in');goProfile=true};
+/* sign up / log in */
+const AUTHERR={'auth/email-already-in-use':'That email already has an account. Try Log in.','auth/invalid-email':'That email address doesn\'t look right.','auth/weak-password':'Choose a password with at least 6 characters.','auth/user-not-found':'No account with that email. Try Sign up.','auth/wrong-password':'Wrong email or password.','auth/invalid-credential':'Wrong email or password.','auth/invalid-login-credentials':'Wrong email or password.','auth/missing-password':'Enter your password.','auth/too-many-requests':'Too many tries. Wait a bit and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/unauthorized-domain':'This website isn\'t allowed to sign in yet. Add it under Authorized domains in Firebase.','auth/operation-not-allowed':'This sign-in method isn\'t turned on in Firebase yet.'};
+function setAuthTab(t){authTab=t;const up=t=='up';$('auTitle').textContent=up?'Sign up':'Log in';$('auTabUp').classList.toggle('on',up);$('auTabIn').classList.toggle('on',!up);
+ $('auNameW').hidden=!up;$('auGo').textContent=up?'Create account':'Log in';$('auForgot').hidden=up;$('auPass').autocomplete=up?'new-password':'current-password';$('auErr').textContent='';$('auOk').textContent=''}
+function openAuth(t){closeOv();setAuthTab(t);const fb=ACCT.mode=='firebase',pv=ACCT.mode=='preview';
+ $('auReal').hidden=!fb;$('auPrev').hidden=!pv;$('auNone').hidden=fb||pv;
+ $('auNoneT').textContent=ACCT.fail?'Couldn\'t reach the sign-in service. Check your connection and try again later.':'Sign up and log in aren\'t switched on for this website yet.';
+ if(!fb&&!pv)$('auTitle').textContent='Sign up or log in';
+ openOv('ovAuth');if(fb)$('auEmail').focus()}
+$('auTabUp').onclick=()=>setAuthTab('up');$('auTabIn').onclick=()=>setAuthTab('in');
+const auErr=m=>{$('auErr').textContent=m;$('auOk').textContent=''};
+$('auForm').onsubmit=async e=>{e.preventDefault();auErr('');
+ const email=$('auEmail').value.trim(),pw=$('auPass').value,name=$('auName').value.trim();
+ if(!email||!pw)return auErr('Enter your email and password.');
+ $('auGo').disabled=true;
+ try{if(authTab=='up'){const c=await FA.createUserWithEmailAndPassword(email,pw);
+    if(name){try{await c.user.updateProfile({displayName:name})}catch(x){}try{await FS.collection('users').doc(c.user.uid).set({displayName:name},{merge:true})}catch(x){}}}
+  else await FA.signInWithEmailAndPassword(email,pw);
+  $('auPass').value=''}
+ catch(x){auErr(AUTHERR[x.code]||'Something went wrong. Try again.')}
+ $('auGo').disabled=false};
+$('auGoogle').onclick=async()=>{auErr('');
+ try{await FA.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ catch(x){if(x.code=='auth/popup-blocked'||x.code=='auth/operation-not-supported-in-this-environment'){try{await FA.signInWithRedirect(new firebase.auth.GoogleAuthProvider())}catch(y){auErr(AUTHERR[y.code]||'Google sign-in failed. Try again.')}}
+  else if(x.code!='auth/popup-closed-by-user'&&x.code!='auth/cancelled-popup-request')auErr(AUTHERR[x.code]||'Google sign-in failed. Try again.')}};
+$('auForgot').onclick=async()=>{const email=$('auEmail').value.trim();if(!email)return auErr('Type your email above first.');
+ try{await FA.sendPasswordResetEmail(email);$('auErr').textContent='';$('auOk').textContent='We sent a reset link to '+email+'. Check your inbox and spam folder.'}catch(x){auErr(AUTHERR[x.code]||'Couldn\'t send the email. Try again.')}};
+$('auDemo').onclick=()=>{ACCT.user={uid:'demo',name:'Demo Player',username:'demo_player',email:'demo@example.com',photo:'',gphoto:''};demoSave();afterSignIn();drawAcct()};
+const demoSave=()=>{try{localStorage.setItem('chessflash.demo',JSON.stringify(ACCT.user))}catch(e){}};
+/* profile */
+const initial=u=>((u.name||u.email||'?').trim()[0]||'?').toUpperCase();
+function avatar(box,u,size){box.textContent='';const p=u&&(u.photo||u.gphoto);if(p){const i=document.createElement('img');i.src=p;i.alt='';i.referrerPolicy='no-referrer';box.append(i)}else if(box.id=='tabAva'&&!u){box.append(el('i',null,'fa-solid fa-user'))}else box.textContent=initial(u)}
+function drawAcct(){const u=ACCT.user,t=$('tabAva');t.textContent='';
+ if(u&&(u.photo||u.gphoto)){const i=document.createElement('img');i.src=u.photo||u.gphoto;i.alt='';i.referrerPolicy='no-referrer';t.append(i)}else t.append(el('i',null,'fa-solid fa-user'));
+ if(u&&!$('profile').hidden)drawProfile(false)}
+function drawProfile(fill){const u=ACCT.user;if(!u)return;avatar($('pfAv'),u);
+ $('pfName').textContent=u.name||(u.email||'Player').split('@')[0];$('pfUser').textContent=u.username?'@'+u.username:'No username yet';$('pfMail').textContent=u.email;
+ $('pfPhotoX').hidden=!u.photo;
+ $('pfNote').textContent=ACCT.mode=='firebase'?'Your cards, streak and settings are saved to your account. Signing out removes them from this device until you log in again.':'Demo account for previewing. It is only saved in this browser.';
+ if(fill){$('pfNameIn').value=u.name;$('pfUserIn').value=u.username;$('pfErr').textContent='';$('pfOk').textContent=''}}
+function openProfile(){drawProfile(true);show('profile')}
+async function saveProfile(name,un){const u=ACCT.user;
+ if(ACCT.mode!='firebase'){u.name=name;u.username=un;demoSave();return}
+ const uref=FS.collection('users').doc(u.uid),b=FS.batch(),data={displayName:name};
+ if(un!==u.username){if(un){const r=FS.collection('usernames').doc(un),sn=await r.get();if(sn.exists&&sn.data().uid!==u.uid)throw new Error('That username is taken. Try another.');if(!sn.exists)b.set(r,{uid:u.uid})}
+  if(u.username)b.delete(FS.collection('usernames').doc(u.username));data.username=un}
+ b.set(uref,data,{merge:true});await b.commit();
+ try{await FA.currentUser.updateProfile({displayName:name})}catch(e){}
+ u.name=name;u.username=un}
+$('pfSave').onclick=async()=>{const u=ACCT.user;if(!u)return;$('pfErr').textContent='';$('pfOk').textContent='';
+ const name=$('pfNameIn').value.trim().slice(0,40),un=$('pfUserIn').value.trim().toLowerCase().replace(/^@/,'');
+ if(un&&!/^[a-z0-9_]{3,20}$/.test(un))return $('pfErr').textContent='Username: 3 to 20 letters, numbers or _ (no spaces).';
+ $('pfSave').disabled=true;
+ try{await saveProfile(name,un);$('pfOk').textContent='Saved ✓';drawProfile(false);drawAcct()}catch(x){$('pfErr').textContent=x.message||'Couldn\'t save. Try again.'}
+ $('pfSave').disabled=false};
+async function setPhoto(data){const u=ACCT.user;if(!u)return;
+ if(ACCT.mode=='firebase')await FS.collection('users').doc(u.uid).set({photo:data},{merge:true});else demoSave();u.photo=data;if(ACCT.mode!='firebase')demoSave();drawProfile(false);drawAcct()}
+$('pfPhoto').onclick=()=>$('pfFile').click();
+$('pfFile').onchange=async()=>{const f=$('pfFile').files[0];$('pfFile').value='';if(!f)return;$('pfErr').textContent='';
+ const url=URL.createObjectURL(f);
+ try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,160,160);
+  await setPhoto(c.toDataURL('image/jpeg',.82))}
+ catch(e){$('pfErr').textContent='Couldn\'t use that picture. Try a different one.'}
+ URL.revokeObjectURL(url)};
+$('pfPhotoX').onclick=()=>setPhoto('').catch(()=>{$('pfErr').textContent='Couldn\'t remove the photo.'});
+$('pfSet').onclick=()=>openOv('ovSet');
+$('pfProg').onclick=()=>{drawProgress();show('progress')};
+$('streak').onclick=()=>{drawProgress();show('progress')};
+$('pfOut').onclick=async()=>{const b=$('pfOut');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to sign out';setTimeout(()=>{delete b.dataset.sure;b.innerHTML='<i class="fa-solid fa-right-from-bracket"></i> Sign out'},3000);return}
+ delete b.dataset.sure;b.innerHTML='<i class="fa-solid fa-right-from-bracket"></i> Sign out';
+ if(ACCT.mode=='firebase'){await flushPush();try{await FA.signOut()}catch(e){}}else{ACCT.user=null;try{localStorage.removeItem('chessflash.demo')}catch(e){}drawAcct()}
+ show('home');renderHome();toast('Signed out')};
+/* notes */
+let notes=[],ncol=null,npending=new Set(),cur=null,nSaveT=0;
+try{notes=(JSON.parse(localStorage.getItem('chessflash.notes'))||[]).filter(nvalid)}catch(e){}
+try{npending=new Set(JSON.parse(localStorage.getItem('chessflash.npending'))||[])}catch(e){}
+function nvalid(n){return !!n&&typeof n.id=='string'&&typeof n.t=='string'&&Number.isFinite(n.u)}
+function nSaveLocal(){try{localStorage.setItem('chessflash.notes',JSON.stringify(notes));localStorage.setItem('chessflash.npending',JSON.stringify([...npending]))}catch(e){}}
+async function nPersist(n){npending.add(n.id);nSaveLocal();if(ncol)try{await ncol.doc(n.id).set({json:JSON.stringify(n)});npending.delete(n.id);nSaveLocal()}catch(e){}}
+async function nRemove(id){notes=notes.filter(n=>n.id!=id);npending.delete(id);nSaveLocal();if(ncol)try{await ncol.doc(id).delete()}catch(e){}}
+function notesHandler(c){let first=true;return s=>{
+ const remote=s.docs.map(d=>{try{const x=JSON.parse(d.data().json);return nvalid(x)?x:null}catch(e){return null}}).filter(Boolean);
+ if(s.metadata?.fromCache)return;
+ const was=first;first=false;ncol=c;
+ const wait=notes.filter(x=>npending.has(x.id)||(was&&!remote.length));
+ const ids=new Set(wait.map(x=>x.id));
+ notes=[...wait,...remote.filter(x=>!ids.has(x.id))].sort((a,b)=>b.u-a.u);nSaveLocal();
+ if(was)wait.forEach(nPersist);
+ drawNotes()}}
+function nTitle(t){const l=t.split('\n').map(x=>x.trim()).filter(Boolean);return[l[0]||'New note',l[1]||'No additional text']}
+function nDate(u){const d=new Date(u),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
+ if(d.toDateString()==n.toDateString())return d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ if(d.toDateString()==y.toDateString())return 'Yesterday';
+ if(n-d<7*864e5)return d.toLocaleDateString(undefined,{weekday:'long'});
+ return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function nGroup(u){const n=new Date(),s0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),age=(s0-u)/864e5;
+ return u>=s0?'Today':age<=1?'Yesterday':age<=7?'Previous 7 days':age<=30?'Previous 30 days':'Older'}
+function noteRow(n){const cell=el('div',null,'cell own nc'),t=el('div',null,'tile nrow'),[a,b]=nTitle(n.t),r=el('div',null,'nsub');
+ r.append(el('span',nDate(n.u),'nd'),el('span',b));t.append(el('b',a),r);
+ t.onclick=()=>openNote(n.id);t.setAttribute('role','button');t.tabIndex=0;t.onkeydown=e=>{if(e.key=='Enter')openNote(n.id)};
+ const mk=cls=>{const x=el('button',null,'swdel '+cls);x.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';x.setAttribute('aria-label','Delete note');x.onclick=()=>delNote(n.id);return x};
+ cell.append(mk('l'),mk('r'),t);swipe(cell,t,()=>true);return cell}
+function drawNotes(){const q=$('nSearch').value.trim().toLowerCase(),l=$('nList');l.textContent='';
+ const list=notes.filter(n=>!q||n.t.toLowerCase().includes(q));
+ $('nCount').textContent=notes.length?notes.length+(notes.length==1?' note':' notes'):'';
+ if(!list.length){l.append(el('div',q?'No notes found.':'No notes yet. Tap the pencil to write your first note.','empty'));return}
+ let g='',box=null;
+ list.forEach(n=>{const gg=nGroup(n.u);if(gg!=g){g=gg;l.append(el('h2',g));box=el('div',null,'nlist');l.append(box)}box.append(noteRow(n))})}
+const autosize=()=>{const t=$('nText');t.style.height='auto';t.style.height=Math.max(t.scrollHeight,innerHeight*.55)+'px'};
+function nMeta(){const n=cur&&notes.find(x=>x.id==cur);$('nMeta').textContent=n?new Date(n.u).toLocaleString(undefined,{dateStyle:'long',timeStyle:'short'}):''}
+function openNote(id){cur=id||null;const n=id&&notes.find(x=>x.id==id);$('nText').value=n?n.t:'';$('nSaved').textContent='';nMeta();show('note');autosize();if(!n)$('nText').focus()}
+function saveNow(){clearTimeout(nSaveT);const t=$('nText').value;let n=cur&&notes.find(x=>x.id==cur);
+ if(!n){if(!t.trim())return;n={id:uid(),t,c:Date.now(),u:Date.now()};cur=n.id;notes.unshift(n)}
+ else{if(n.t==t){$('nSaved').textContent='Saved';return}n.t=t;n.u=Date.now();notes.sort((a,b)=>b.u-a.u)}
+ nPersist(n);$('nSaved').textContent='Saved';nMeta()}
+function leaveNote(){saveNow();const n=cur&&notes.find(x=>x.id==cur);if(n&&!n.t.trim())nRemove(n.id);cur=null;$('nText').value=''}
+function closeNote(){leaveNote();drawNotes();show('notes')}
+async function delNote(id){const i=notes.findIndex(x=>x.id==id);if(i<0)return;const n=notes[i];await nRemove(id);
+ toast('Note deleted',()=>{notes.splice(Math.min(i,notes.length),0,n);notes.sort((a,b)=>b.u-a.u);nPersist(n);if(!$('notes').hidden)drawNotes()});
+ if(!$('notes').hidden)drawNotes()}
+$('nNew').onclick=()=>openNote(null);
+$('nInfo').onclick=()=>openOv('ovNInfo');
+$('nSearch').oninput=drawNotes;
+$('nBack').onclick=closeNote;
+$('nText').oninput=()=>{autosize();$('nSaved').textContent='Saving…';clearTimeout(nSaveT);nSaveT=setTimeout(saveNow,500)};
+$('nDel').onclick=()=>{clearTimeout(nSaveT);const id=cur;cur=null;if(id)delNote(id);$('nText').value='';drawNotes();show('notes')};
+renderHome();drawStreak();startAuth();
 window.claude?.hot?.snapshot?.(()=>({view:['home','pick','editor','study'].find(s=>!$(s).hidden),D:D&&{...D,q:$('fQ').value,a:$('fA').value,x:$('fX').value,mode:$('fMode').value,fen:D.type=='board'||(D.type=='puzzle'&&!rec)?toPlace(EB.map):D.fen},title:$('edTitle').textContent}));
 const boot=s=>{if(s?.view=='editor'&&s.D){openEditor(s.D.type,s.D,true);$('edTitle').textContent=s.title}else if(s?.view=='pick')show('pick')};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 (async()=>{try{
- if(!window.claude?.use)return;
+ if(FBC.apiKey||!window.claude?.use)return;
  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
  const id=await user.id();if(!id)return;
  const c=db.collection('data/users/'+id);
- c.onSnapshot(s=>{const remote=s.docs.map(d=>{try{const x=JSON.parse(d.data().json);return valid(x)?x:null}catch(e){return null}}).filter(Boolean);
-  if(s.metadata?.fromCache)return;
-  const first=!col;col=c;
-  const wait=cards.filter(x=>pending.has(x.id)||(first&&!remote.length));
-  const ids=new Set(wait.map(x=>x.id));
-  cards=[...wait,...remote.filter(x=>!ids.has(x.id))].sort((a,b)=>a.id<b.id?1:-1);localSave();
-  if(first)wait.forEach(persist);
-  renderHome()},()=>{});
+ c.onSnapshot(cardsHandler(c),()=>{});
+ const nc=db.collection('data/users/'+id+'/lists/notes');nc.onSnapshot(notesHandler(nc),()=>{});
 }catch(e){}})();
 </script>
 </body>
