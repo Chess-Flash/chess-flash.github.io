@@ -148,7 +148,7 @@ header{display:flex;align-items:center;gap:8px;max-width:1000px;margin:auto;padd
 main{max-width:1000px;margin:auto;padding:4px 16px 100px}
 </style>
 <header><div class="logo"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="13" y="4" width="28" height="36" rx="7" fill="#b9cf98" transform="rotate(12 27 22)"/><g class="front"><rect x="6" y="6" width="30" height="38" rx="7" fill="#4f7d2d"/><path d="M24.500 11 12 28h8.500l-2.500 12L30.500 23H22z" fill="#ffe34d" stroke="#2f4d18" stroke-width="1.5" stroke-linejoin="round"/></g></svg><span>Chess<em>Flash</em></span></div>
-<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
+<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnAdmin" class="ib" aria-label="Admin panel" title="Admin panel" hidden><i class="fa-solid fa-hammer"></i></button><button id="btnMsg" class="ib" aria-label="Messages" title="Messages"><i class="fa-solid fa-bullhorn"></i><b class="dot" id="msgDot" hidden></b></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
 <main>
 <style>
 .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
@@ -175,15 +175,17 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 @keyframes rise{from{opacity:0;translate:0 14px}}
 </style>
 <section id="home">
+<div id="msgBanner" hidden><i class="fa-solid fa-hammer creator"></i><span id="msgBannerT"></span><button id="msgBannerRead" class="p">Read</button><button id="msgBannerX" aria-label="Dismiss">✕</button></div>
+<div class="mnav"><button id="mDisc" type="button"><span class="ti"><i class="fa-solid fa-compass"></i></span>Discover</button><button id="mFr" type="button"><span class="ti"><i class="fa-solid fa-user-group"></i></span>Friends</button></div>
 <div class="hero" id="hHero"><h1>Learn chess, one card at a time</h1>
 <button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button></div>
 <p id="streakNote" class="note" style="text-align:center;margin:-14px 0 20px"></p>
-<div class="seg" id="hSeg" role="tablist"><button data-v="cards" class="on">Cards</button><button data-v="decks">Decks</button><button data-v="disc"><i class="fa-solid fa-compass"></i> Discover</button></div>
+<div class="seg" id="hSeg" role="tablist"><button data-v="cards" class="on">Cards</button><button data-v="decks">Decks</button></div>
 <div id="vCards">
 <div class="bar"><b>All cards</b><button id="selAll" hidden>Select all</button><button id="selNone" hidden>Select none</button><button id="selMode">Select</button></div>
 <div id="all" class="grid"></div>
 <h2>Share or back up</h2>
-<div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button></div>
+<div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button><button id="resSamples" hidden>Restore example cards</button></div>
 <div id="importBox" hidden style="margin-top:10px"><textarea id="importText" rows="3" placeholder="Paste a ChessFlash code here"></textarea><div class="row" style="margin-top:8px"><button id="doImport" class="p">Import cards</button></div></div>
 <p id="homeMsg" class="note" role="status"></p><p class="note"><span id="saveNote"></span> <button id="noteSign" class="linkbtn" hidden>Sign up or log in</button></p>
 </div>
@@ -192,14 +194,21 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 <div id="dkList" class="grid"></div>
 <p class="note">A deck is a playlist of your cards. Swipe a deck left or right to delete it.</p>
 </div>
-<div id="vDisc" hidden>
-<div class="bar"><b>Find people</b></div>
-<form id="fpForm" class="row" style="flex-wrap:nowrap"><input id="fpIn" placeholder="Search by username" aria-label="Search by username" autocomplete="off" style="flex:1;min-width:0"><button class="p">Search</button></form>
-<p class="note" id="fpMsg" role="status"></p>
-<div class="bar" style="margin-top:18px"><b>Public decks and cards</b><button id="dcRef" class="ib" aria-label="Refresh" title="Refresh"><i class="fa-solid fa-rotate"></i></button></div>
+</section>
+<section id="disc" hidden>
+<div class="bar"><b>Public decks and cards</b><button id="dcRef" class="ib" aria-label="Refresh" title="Refresh"><i class="fa-solid fa-rotate"></i></button></div>
 <p class="note" id="dcMsg" role="status"></p>
 <h2 id="dcDH" hidden>Decks</h2><div id="dcList" class="grid"></div>
 <h2 id="dcCH" hidden>Cards</h2><div id="dcCards" class="grid"></div>
+</section>
+<section id="friends" hidden>
+<div class="nhead"><h1>Friends</h1></div>
+<div class="prof">
+<div class="pcard">
+<form id="fpForm" class="row" style="flex-wrap:nowrap"><input id="fpIn" placeholder="Find someone by username" aria-label="Find someone by username" autocomplete="off" style="flex:1;min-width:0"><button class="p">Find</button></form>
+<p class="note" id="fpMsg" role="status"></p>
+</div>
+<div class="pcard" id="pfFriends"><b>Your friends</b><div id="pfFr"></div></div>
 </div>
 </section>
 <style>
@@ -332,13 +341,14 @@ section:not([hidden]){animation:rise .3s backwards}
 <div class="prof">
 <div class="pcard avwrap">
 <div class="av" id="pfAv"></div>
-<div><b id="pfName" style="font-size:22px"></b><div class="note" id="pfUser"></div><div class="note" id="pfMail"></div></div>
+<div><b id="pfName" style="font-size:22px"></b><div class="note" id="pfUser"></div><div class="note" id="pfMail"></div><div class="note" id="pfDesc" style="white-space:pre-wrap;margin-top:6px" hidden></div></div>
 <div class="row" style="justify-content:center"><button id="pfPhoto"><i class="fa-solid fa-camera"></i> Change photo</button><button id="pfPhotoX" hidden>Remove photo</button></div>
 <input type="file" id="pfFile" accept="image/*" hidden>
 </div>
 <div class="pcard fm">
 <label>Display name<input id="pfNameIn" maxlength="40" autocomplete="name"></label>
 <label>Username<input id="pfUserIn" maxlength="21" autocomplete="username" placeholder="letters, numbers and _"></label>
+<label>Description<textarea id="pfDescIn" rows="2" maxlength="200" placeholder="Tell people about your chess goals, favorite openings…"></textarea></label>
 <div class="err" id="pfErr" role="alert"></div><div class="note" id="pfOk" role="status"></div>
 <button id="pfSave" class="p">Save changes</button>
 </div>
@@ -348,14 +358,8 @@ section:not([hidden]){animation:rise .3s backwards}
 <p class="note" id="pfVisNote" style="margin:0"></p>
 <div class="row"><button id="pfView"><i class="fa-solid fa-eye"></i> View my profile</button><button id="pfLink"><i class="fa-solid fa-link"></i> Copy profile link</button></div>
 </div>
-<div class="pcard" id="pfFriends">
-<b>Friends</b>
-<form id="pfFind" class="row" style="flex-wrap:nowrap"><input id="pfFindIn" placeholder="Find someone by username" aria-label="Find someone by username" autocomplete="off" style="flex:1;min-width:0"><button class="p">Find</button></form>
-<div class="err" id="pfFindErr" role="alert"></div>
-<div id="pfFr"></div>
-</div>
 <div class="pcard">
-<div class="row"><button id="pfProg"><i class="fa-solid fa-chart-simple"></i> Progress</button><button id="pfSet"><i class="fa-solid fa-gear"></i> Settings</button><button id="pfOut"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div>
+<div class="row"><button id="pfAdmin" hidden><i class="fa-solid fa-hammer"></i> Admin panel</button><button id="pfFrBtn"><i class="fa-solid fa-user-group"></i> Friends</button><button id="pfProg"><i class="fa-solid fa-chart-simple"></i> Progress</button><button id="pfSet"><i class="fa-solid fa-gear"></i> Settings</button><button id="pfOut"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div>
 <p class="note" id="pfNote" style="margin:0"></p>
 </div>
 </div>
@@ -366,7 +370,7 @@ section:not([hidden]){animation:rise .3s backwards}
 <div id="uBox" hidden>
 <div class="pcard uhead">
 <div class="av" id="uAv"></div>
-<div class="ubody"><b id="uName" style="font-size:24px"></b><div class="note" id="uUser"></div>
+<div class="ubody"><b id="uName" style="font-size:24px"></b><div class="note" id="uUser"></div><div class="note" id="uDesc" style="white-space:pre-wrap" hidden></div>
 <div class="row" id="uStats"></div>
 <div class="row" id="uFr"></div>
 <div class="row"><button id="uShare" hidden><i class="fa-solid fa-link"></i> Copy profile link</button></div>
@@ -384,8 +388,8 @@ section:not([hidden]){animation:rise .3s backwards}
 <p id="sMsg" class="note" role="status"></p>
 <div id="sBox" hidden>
 <div class="pcard" style="margin-top:12px">
-<div class="badge" id="sKind"></div><h1 id="sTitle"></h1><div class="note" id="sBy"></div>
-<div class="row"><button id="sStudy" class="p"><i class="fa-solid fa-bolt"></i> Study</button><button id="sSave"><i class="fa-solid fa-download"></i> Save a copy</button><button id="sCopy"><i class="fa-solid fa-link"></i> Copy link</button></div>
+<div class="badge" id="sKind"></div><h1 id="sTitle"></h1><div class="note" id="sBy"></div><div class="note" id="sDesc" style="white-space:pre-wrap;margin-top:8px" hidden></div>
+<div class="row"><button id="sStudy" class="p"><i class="fa-solid fa-bolt"></i> Study</button><button id="sSave"><i class="fa-solid fa-download"></i> Save a copy</button><button id="sEdit" hidden><i class="fa-solid fa-pen"></i> Add / remove cards</button><button id="sCopy"><i class="fa-solid fa-link"></i> Copy link</button></div>
 </div>
 <h2 id="sCount"></h2><div id="sList" class="grid"></div>
 </div>
@@ -398,6 +402,8 @@ section:not([hidden]){animation:rise .3s backwards}
 </aside>
 <nav id="tabbar" aria-label="Main">
 <button class="tab on" data-tab="home"><span class="ti"><i class="fa-solid fa-house"></i></span>Home</button>
+<button class="tab pc" data-tab="disc"><span class="ti"><i class="fa-solid fa-compass"></i></span>Discover</button>
+<button class="tab pc" data-tab="friends"><span class="ti"><i class="fa-solid fa-user-group"></i></span>Friends</button>
 <button class="tab" data-tab="notes"><span class="ti"><i class="fa-solid fa-note-sticky"></i></span>Notes</button>
 <button class="tab mid" data-tab="create"><span class="ti"><i class="fa-solid fa-plus"></i></span>Create</button>
 <button class="tab" data-tab="profile"><span class="ti" id="tabAva"><i class="fa-solid fa-user"></i></span>Profile</button>
@@ -414,13 +420,23 @@ section:not([hidden]){animation:rise .3s backwards}
 <div id="ovDeck" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Deck">
 <h3><span id="dkTitle">New deck</span><button data-close aria-label="Close">✕</button></h3>
 <div class="fm"><label>Name<input id="dkName" maxlength="60" placeholder="Caro-Kann openings"></label>
+<label>Description<textarea id="dkDesc" rows="2" maxlength="200" placeholder="What's in this deck?"></textarea></label>
 <div><b>Who can see this deck?</b><div class="vis" id="dkVis" style="margin-top:8px"></div></div>
-<div><b>Cards in this deck</b><div class="dkcards" id="dkCards"></div></div>
+<div><b>Cards in this deck</b><div class="dkcards" id="dkCards"></div><button id="dkNewCard" type="button" class="linkbtn" style="margin-top:8px">+ Create a new card for this deck</button></div>
 <div class="err" id="dkErr" role="alert"></div>
 <div class="row"><button id="dkSave" class="p">Save deck</button><button id="dkDel" hidden>Delete deck</button></div></div>
 </div></div>
 <div id="ovLog" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Update log">
 <h3><span>Update log</span><button data-close aria-label="Close">✕</button></h3><div id="logList"></div></div></div>
+<div id="ovMsg" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Messages">
+<h3><span><i class="fa-solid fa-hammer creator"></i> Messages</span><button data-close aria-label="Close">✕</button></h3><div id="msgList"></div></div></div>
+<div id="ovAdmin" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Admin panel">
+<h3><span><i class="fa-solid fa-hammer creator"></i> Admin panel</span><button data-close aria-label="Close">✕</button></h3>
+<p class="note" style="margin-top:0">Send a message to everyone. Only @kielgd can send messages.</p>
+<textarea id="adText" rows="3" maxlength="500" placeholder="Write a message to everyone…"></textarea>
+<div class="err" id="adErr" role="alert"></div><div class="note" id="adOk" role="status"></div>
+<div class="row" style="margin:10px 0 14px"><button id="adSend" class="p"><i class="fa-solid fa-paper-plane"></i> Send message</button></div>
+<b>Sent messages</b><div id="adList"></div></div></div>
 <div id="ovNInfo" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="About Notes">
 <h3><span>About Notes</span><button data-close aria-label="Close">✕</button></h3>
 <ul class="infol">
@@ -497,6 +513,18 @@ header{max-width:1500px;padding-left:12px;padding-right:12px}
 .tab.has .ti::after{content:"";position:absolute;top:-1px;right:-6px;width:10px;height:10px;border-radius:50%;background:#e8451a;border:2px solid var(--card)}
 .tab.mid.has .ti::after{display:none}
 #rail{display:none}
+.tab.pc{display:none}
+.mnav{display:flex;gap:8px;margin:2px 0 14px}
+.mnav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px}
+.mnav .ti{position:relative;font-size:18px}
+.mnav .ti.has::after{content:"";position:absolute;top:-3px;right:-9px;width:10px;height:10px;border-radius:50%;background:#e8451a;border:2px solid var(--card)}
+.dsc{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.creator{color:var(--acc);margin-left:4px;vertical-align:baseline}
+#msgBanner{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;padding:11px 14px;margin:2px 0 14px;font-weight:600}
+#msgBanner span{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#msgBanner button{padding:6px 12px;font-size:14px}
+.adrow{padding:10px 0;border-top:1px solid var(--line)}.adrow:first-of-type{border-top:0}
+.adrow p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.adrow .row{margin-top:6px}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .rc h4{margin:0;font-size:13px;color:var(--mut);font-weight:700}
 .bigstreak{display:flex;align-items:center;gap:10px;font-size:34px;font-weight:800;line-height:1}
@@ -508,6 +536,8 @@ header{max-width:1500px;padding-left:12px;padding-right:12px}
  .prof{margin:6px auto}.pcard{padding:14px}
 }
 @media(min-width:900px){
+ .tab.pc{display:flex}
+ .mnav{display:none}
  header{max-width:none;margin:0;padding:0 28px;height:72px;position:sticky;top:0;z-index:11;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
  #tabbar{left:0;right:auto;top:72px;bottom:0;width:208px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 12px;border-top:0;border-right:1px solid var(--line)}
  .tab{flex:none;max-width:none;flex-direction:row;justify-content:flex-start;gap:14px;font-size:15px;padding:9px 14px}
@@ -537,14 +567,21 @@ const SAMPLES=[
 {id:'s2',type:'board',fen:'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR',turn:'b',q:'White threatens Qxf7#. What is the best move for Black?',mode:'choice',opts:['Nf6','g6','d6','a6'],correct:1,x:'g6 blocks the threat and attacks the queen. Nf6?? loses to Qxf7#.'},
 {id:'s3',type:'puzzle',fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1',turn:'w',q:'Find mate in 1.',line:['d1d8'],x:'Back rank mate. Black\'s own pawns trap the king.'}];
 const KIND={question:'Question',board:'Chess board',puzzle:'Interactive puzzle'};
+const ADMIN_USER='kielgd';
+const isCreator=u=>!!u&&String(u.username||'').toLowerCase()==ADMIN_USER;
+const hammerIcon=()=>{const i=el('i',null,'fa-solid fa-hammer creator');i.title='Creator';i.setAttribute('aria-label','Creator');return i};
+const appendCreator=(box,un)=>{if(String(un||'').toLowerCase()!=ADMIN_USER)return;box.append(document.createTextNode(' '),hammerIcon())};
 let cards=[],col=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const LS='chessflash.cards';
-let pending=new Set();
+const LS='chessflash.cards',SD='chessflash.samplesdel';
+let pending=new Set(),sdel=new Set();
 try{pending=new Set(JSON.parse(localStorage.getItem('chessflash.pending'))||[])}catch(e){}
+try{sdel=new Set(JSON.parse(localStorage.getItem(SD))||[])}catch(e){}
 function savePending(){try{localStorage.setItem('chessflash.pending',JSON.stringify([...pending]))}catch(e){}}
+function saveSamples(){try{localStorage.setItem(SD,JSON.stringify([...sdel]))}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(cards))}catch(e){}}
 try{cards=(JSON.parse(localStorage.getItem(LS))||[]).filter(valid)}catch(e){}
+const liveSamples=()=>SAMPLES.filter(c=>!sdel.has(c.id));
 
 function toMap(p){const m={};p.split('/').forEach((row,r)=>{let f=0;for(const ch of row){if(/\d/.test(ch))f+=+ch;else m['abcdefgh'[f++]+(8-r)]=ch}});return m}
 function toPlace(m){const rows=[];for(let r=8;r>0;r--){let s='',e=0;for(const f of 'abcdefgh'){const p=m[f+r];if(p){s+=(e||'')+p;e=0}else e++}rows.push(s+(e||''))}return rows.join('/')}
@@ -601,17 +638,17 @@ function mover(B,el,getGame,canMove,done){
   drag(a,b){if(!canMove()||!b||el.querySelector('button'))return;if(!tryMove(a,b)){B.sel=null;B.dots=[];B.draw()}}}}
 
 /* navigation + home */
-const SECS=['home','pick','editor','study','profile','progress','notes','note','user','shared'];
+const SECS=['home','pick','editor','study','profile','progress','notes','note','user','shared','disc','friends'];
 function show(id){if(!$('note').hidden&&id!='note')leaveNote();document.body.classList.toggle('studying',id=='study');for(const s of SECS)$(s).hidden=s!=id;window.scrollTo(0,0);
- const t={home:'home',notes:'notes',note:'notes',pick:'create',editor:'create',profile:'profile',user:'home',shared:'home'}[id];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t))}
+ const t={home:'home',notes:'notes',note:'notes',pick:'create',editor:'create',profile:'profile',user:'home',shared:'home',disc:'disc',friends:'friends'}[id];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t))}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 let off=new Set(),selecting=false;
 try{off=new Set(JSON.parse(localStorage.getItem('chessflash.off'))||[])}catch(e){}
 function saveOff(){try{localStorage.setItem('chessflash.off',JSON.stringify([...off]))}catch(e){}}
-const allCards=()=>[...cards,...SAMPLES];
+const allCards=()=>[...cards,...liveSamples()];
 function syncSel(){const n=allCards().filter(c=>!off.has(c.id)).length;
  $('selCount').textContent=n+(n==1?' card':' cards');$('studyBtn').disabled=!n}
-function tile(c,own){const cell=el('div',null,'cell'+(own?' own':''));
+function tile(c,own,del=false){const cell=el('div',null,'cell'+(own||del?' own':''));
  const t=el('div',null,'tile'+(off.has(c.id)?' off':''));
  const l=el(selecting?'label':'div',null,'pickrow'),k=el('input');k.type='checkbox';k.checked=!off.has(c.id);
  k.onchange=()=>{k.checked?off.delete(c.id):off.add(c.id);t.classList.toggle('off',!k.checked);saveOff();syncSel()};
@@ -621,8 +658,9 @@ function tile(c,own){const cell=el('div',null,'cell'+(own?' own':''));
  const e=el('button',own?'Edit':'Customize');e.onclick=()=>openEditor(c.type,c,own);r.append(e);
  if(own&&c.vis&&c.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-link"></i>';lk.title='Copy link';lk.setAttribute('aria-label','Copy link');lk.onclick=()=>copyText(linkFor('card',c.id));r.append(lk)}
  t.append(r);
- if(own){const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete card');b.onclick=()=>delCard(c.id);return b};
-  const st=el('button',null,'sidetrash');st.innerHTML='<i class="fa-solid fa-trash"></i>';st.setAttribute('aria-label','Delete card');st.onclick=()=>delCard(c.id);
+ if(own||del){const rm=()=>del?delSample(c.id):delCard(c.id);
+   const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete card');b.onclick=rm;return b};
+  const st=el('button',null,'sidetrash');st.innerHTML='<i class="fa-solid fa-trash"></i>';st.setAttribute('aria-label','Delete card');st.onclick=rm;
   cell.append(mk('l'),mk('r'),t,st);swipe(cell,t)}else cell.append(t);
  return cell}
 function swipe(cell,t,can=()=>!selecting){const W=92;let sx=0,sy=0,base=0,pos=0,mode=null,id=-1,sup=false;
@@ -644,9 +682,12 @@ let toastT=0;
 function toast(msg,undo){const t=$('toast');$('toastT').textContent=msg;$('toastB').hidden=!undo;$('toastB').onclick=()=>{t.hidden=true;undo&&undo()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
 async function delCard(id){const i=cards.findIndex(c=>c.id==id);if(i<0)return;const c=cards[i];await remove(id);
  toast('Card deleted',()=>{cards.splice(Math.min(i,cards.length),0,c);persist(c);renderHome()})}
+function delSample(id){if(sdel.has(id))return;sdel.add(id);off.delete(id);saveSamples();saveOff();renderHome();
+ toast('Example card deleted',()=>{sdel.delete(id);saveSamples();renderHome()})}
+$('resSamples').onclick=()=>{sdel.clear();saveSamples();renderHome();toast('Example cards restored')};
 function renderHome(){const m=$('all');m.textContent='';
  m.classList.toggle('selecting',selecting);$('selAll').hidden=$('selNone').hidden=!selecting;$('selMode').textContent=selecting?'Done':'Select';$('selMode').classList.toggle('p',selecting);
- cards.forEach(c=>m.append(tile(c,true)));SAMPLES.forEach(c=>m.append(tile(c,false)));syncSel();
+ cards.forEach(c=>m.append(tile(c,true)));liveSamples().forEach(c=>m.append(tile(c,false,true)));$('resSamples').hidden=!sdel.size;syncSel();
  const fb=ACCT.mode=='firebase';
  $('saveNote').textContent=fb&&ACCT.user?'Your cards are saved to your account.':col?'Your cards are saved to your Claude account and are private to you.':'Your cards are only saved in this browser.'+(fb?' Sign in to keep them safe.':'');
  $('noteSign').hidden=!(fb&&!ACCT.user);renderDecks();schedPub()}
@@ -654,8 +695,12 @@ async function persist(c){pending.add(c.id);savePending();localSave();if(col)try
 async function remove(id){cards=cards.filter(c=>c.id!=id);pending.delete(id);savePending();localSave();renderHome();if(col)try{await col.doc(id).delete()}catch(e){$('homeMsg').textContent='Couldn\'t delete from your account. Try again later.'}}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;
  if(t=='home'){show('home');renderHome()}else if(t=='create')show('pick');
+ else if(t=='disc'){show('disc');loadDisc()}
+ else if(t=='friends'){show('friends');drawFriends()}
  else if(t=='notes'){if(!$('note').hidden)closeNote();else{drawNotes();show('notes')}}
  else if(ACCT.user)openProfile();else{openOv('ovGate');goProfile=true}});
+$('mDisc').onclick=()=>{clearHash();show('disc');loadDisc()};
+$('mFr').onclick=$('pfFrBtn').onclick=()=>{clearHash();show('friends');drawFriends()};
 document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openEditor(b.dataset.new));
 $('selMode').onclick=()=>{selecting=!selecting;renderHome()};
 $('selAll').onclick=()=>{off.clear();saveOff();renderHome()};
@@ -714,7 +759,7 @@ $('bRecord').onclick=()=>{const p=toPlace(EB.map),e=posError(p,D.turn);$('edErr'
  if(p!=D.fen||D.turn!=D.recTurn)D.line=[];D.fen=p;D.recTurn=D.turn;setRec(true)};
 $('bUndo').onclick=()=>{$('edBoard').querySelector('button')?.parentElement.remove();D.line.pop();syncRec()};
 $('bBackSetup').onclick=()=>{D.recTurn=D.turn;setRec(false)};
-$('bCancel').onclick=()=>{show('home');renderHome()};
+$('bCancel').onclick=()=>{if(dkDraft){const dr=dkDraft;dkDraft=null;restoreDraft(dr);return}show('home');renderHome()};
 $('bSave').onclick=()=>{const t=D.type,q=$('fQ').value.trim()||(t=='puzzle'?'Find the best move.':t=='board'?'What is the best move?':''),err=m=>$('edErr').textContent=m;
  if(!q)return err('Write your question first.');
  const c={id:D.id,type:t,q,x:$('fX').value.trim()};if(D.vis&&D.vis!='private'&&canShare())c.vis=D.vis;
@@ -727,7 +772,11 @@ $('bSave').onclick=()=>{const t=D.type,q=$('fQ').value.trim()||(t=='puzzle'?'Fin
    c.opts=keep.map(x=>x[0]);c.correct=keep.findIndex(x=>x[1]==D.correct);if(c.correct<0)return err('Mark which option is correct. It can\'t be an empty one.')}
   else{c.a=$('fA').value.trim();if(!c.a)return err('Write the answer.')}}
  const i=cards.findIndex(x=>x.id==c.id);if(i<0)cards.unshift(c);else cards[i]=c;
- persist(c);$('homeMsg').textContent='Card saved.';show('home');renderHome()};
+ persist(c);$('homeMsg').textContent='Card saved.';
+ if(dkDraft){const dr=dkDraft;dkDraft=null;
+  const d={...(dr.deck||{id:uid(),vis:'private'}),name:dr.name||'My deck',desc:dr.desc,vis:dr.vis||'private',ids:[...new Set([...dr.ids,c.id])],u:Date.now()};
+  openDeck(d,!dr.deck);toast('Card added to your deck');return}
+ show('home');renderHome()};
 
 /* study */
 let deck=[],idx=0,SG=null,step=0,busy=false,timer=0;
@@ -778,6 +827,7 @@ $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
 $('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[
+['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)']],
 ['Update 2','19 Dec 2026',['Bottom taskbar: Home, Notes, Create and Profile.','Notes: write, edit and delete notes, like Apple Notes. Search them, and tap the info icon to learn how it works.','Delete cards: swipe a card left or right, or turn on Select and tap the red button on its side. You can undo.','Sign up and log in with Google or any email, plus a Profile page with photo, display name, username, settings and sign out.','When you are signed in, your cards, streak and settings are saved to your account.','A warning when you are not signed in, with Sign in, Ok I understand and Don\'t ask again.','Settings: turn confetti on or off.','New Progress page (tap the flame at the top, or open it from Profile): streak, best streak, correct answers, accuracy and the last 7 days.','Decks: group your cards into playlists you can study.','Public, Unlisted or Private for every card and deck. Public shows everyone, Unlisted only people with the link, Private only you.','Public profiles with your streak, friends, decks and cards. Choose Public or Private in Profile, and copy your profile link.','Friends: send, accept, decline and remove friend requests.','Discover: browse public decks and cards, and find people by username.','Open shared links to study a deck or card, or save a copy to your own library.','Full-screen layout: a side menu and a side panel on computers, and less empty space on phones.']],
 ['Update 1','17-19 Dec 2026',['Question, chess board and interactive puzzle cards, with Create, Customize and example cards.','All cards in one list, a Select button and a big Study button.','Green check and red cross feedback, soft ding, confetti, more animations and a new logo.','Daily streak, Skip and Next buttons, and chessboard backgrounds.','Settings: sound, moving background pieces, background colors, and this update log.','Chess.com style moves (dots and rings), pieces that follow your finger, and touch dragging on phones.','The study screen fits on one phone screen.']]];
 function openOv(id){const o=$(id);o.hidden=false;(o.querySelector('.p')||o.querySelector('[data-close]')).focus()}
@@ -831,6 +881,38 @@ $('stExit').onclick=()=>{clearTimeout(timer);show('home');renderHome()};
 const ACCT={mode:'none',user:null,ready:false,fail:false};
 const FBC=window.CHESSFLASH_FIREBASE||{};
 let FA=null,FS=null,unsubU=null,unsubC=null,unsubN=null,uFirst=true,anon=false,goProfile=false,pushT=0,pushBuf={},authTab='up';
+let msgs=[],unsubM=null;
+const MSGSEEN='chessflash.seenmsg';
+const seenMsg=()=>{try{return localStorage.getItem(MSGSEEN)||''}catch(e){return ''}};
+function drawMsgs(){const unread=!!msgs.length&&msgs[0].id!=seenMsg();
+ $('msgDot').hidden=!unread;$('msgBanner').hidden=!unread;
+ $('msgBannerT').textContent=unread?msgs[0].text:'';
+ const l=$('msgList');l.textContent='';
+ if(!msgs.length){l.append(el('p','No messages yet.','note'));return}
+ msgs.forEach(m=>{const d=el('div',null,'adrow'),b=el('div',null,'note');
+  b.append(document.createTextNode('from @'+ADMIN_USER+' · '+new Date(m.t||Date.now()).toLocaleString()),hammerIcon());
+  d.append(b,el('p',m.text));l.append(d)})}
+function msgsHandler(s){msgs=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>typeof m.text=='string').sort((a,b)=>(b.t||0)-(a.t||0));drawMsgs();drawAdmin()}
+function loadMsgs(){if(!FS||unsubM)return;unsubM=FS.collection('announcements').onSnapshot(msgsHandler,()=>{})}
+function markSeen(){if(msgs[0])try{localStorage.setItem(MSGSEEN,msgs[0].id)}catch(e){}drawMsgs()}
+function drawAdmin(){const ok=isCreator(ACCT.user);$('btnAdmin').hidden=!ok;$('pfAdmin').hidden=!ok;
+ if(!ok)return;$('adList').textContent='';
+ if(!msgs.length){$('adList').append(el('p','No messages sent yet.','note'));return}
+ msgs.forEach(m=>{const d=el('div',null,'adrow');d.append(el('p',m.text),el('div',null,'note',new Date(m.t||Date.now()).toLocaleString()));
+  const r=el('div',null,'row'),x=el('button','Delete');x.onclick=()=>delMsg(m.id);r.append(x);d.append(r);$('adList').append(d)})}
+async function delMsg(id){try{await FS.collection('announcements').doc(id).delete();drawMsgs();drawAdmin()}catch(e){$('adErr').textContent='Couldn\'t delete. Check Firestore rules for the announcements collection.'}}
+$('btnMsg').onclick=()=>{drawMsgs();markSeen();openOv('ovMsg')};
+$('msgBannerRead').onclick=()=>{markSeen();openOv('ovMsg')};
+$('msgBannerX').onclick=markSeen;
+$('btnAdmin').onclick=$('pfAdmin').onclick=()=>{drawAdmin();$('adErr').textContent='';$('adOk').textContent='';openOv('ovAdmin')};
+$('adSend').onclick=async()=>{const t=$('adText').value.trim();$('adErr').textContent='';$('adOk').textContent='';
+ if(!t)return $('adErr').textContent='Write a message first.';
+ if(!FS||!isCreator(ACCT.user))return $('adErr').textContent='Only @kielgd can send messages.';
+ $('adSend').disabled=true;
+ try{await FS.collection('announcements').add({text:t.slice(0,500),t:Date.now(),by:ACCT.user.username});
+  $('adText').value='';$('adOk').textContent='Message sent ✓';loadMsgs();drawAdmin()}
+ catch(e){$('adErr').textContent='Couldn\'t send. Check Firestore rules for the announcements collection.'}
+ $('adSend').disabled=false};
 const OWN='chessflash.owner';
 const getOwner=()=>{try{return localStorage.getItem(OWN)||''}catch(e){return ''}};
 const setOwner=v=>{try{v?localStorage.setItem(OWN,v):localStorage.removeItem(OWN)}catch(e){}};
@@ -852,23 +934,23 @@ const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s
 async function startAuth(){
  if(FBC.apiKey){ACCT.mode='firebase';
   try{const B='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(B+'firebase-app-compat.js');await Promise.all([loadJs(B+'firebase-auth-compat.js'),loadJs(B+'firebase-firestore-compat.js')]);
-   firebase.initializeApp(FBC);FA=firebase.auth();FS=firebase.firestore();FA.onAuthStateChanged(onFbUser);route();if(hv=='disc')loadDisc()}
+   firebase.initializeApp(FBC);FA=firebase.auth();FS=firebase.firestore();FA.onAuthStateChanged(onFbUser);route()}
   catch(e){ACCT.mode='none';ACCT.fail=true;ACCT.ready=true;drawAcct();renderHome();route()}}
  else if(window.claude?.use){ACCT.mode='preview';try{ACCT.user=JSON.parse(localStorage.getItem('chessflash.demo'))}catch(e){}ACCT.ready=true;drawAcct();route()}
  else{ACCT.ready=true;drawAcct();route()}}
 function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&unsubN();unsubD&&unsubD();unsubF&&unsubF();unsubU=unsubC=unsubN=unsubD=unsubF=null;cLoaded=dLoaded=false;pubCache=null;profSig='';profReady=false;fr=[];
- if(!u){ACCT.user=null;if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;dcol=null;document.querySelector('.tab[data-tab=profile]').classList.remove('has');drawAcct();renderHome();maybeWarn();return}
+ if(!u){ACCT.user=null;unsubM&&unsubM();unsubM=null;msgs=[];drawMsgs();drawAdmin();if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;dcol=null;document.querySelector('.tab[data-tab=profile]').classList.remove('has');drawAcct();renderHome();maybeWarn();return}
  const own=getOwner();anon=!own;if(own&&own!=u.uid)wipeLocal();setOwner(u.uid);
- ACCT.user={uid:u.uid,email:u.email||'',name:u.displayName||'',username:'',photo:'',gphoto:u.photoURL||''};uFirst=true;
+ ACCT.user={uid:u.uid,email:u.email||'',name:u.displayName||'',username:'',photo:'',gphoto:u.photoURL||'',desc:''};uFirst=true;
  const uref=FS.collection('users').doc(u.uid);
  unsubU=uref.onSnapshot(onUserDoc,()=>{});
  const c=uref.collection('cards');unsubC=c.onSnapshot(cardsHandler(c),()=>{$('homeMsg').textContent='Couldn\'t load your cards from your account. The database rules may not be set up yet.'});
  const nc=uref.collection('notes');unsubN=nc.onSnapshot(notesHandler(nc),()=>{});
  const dc=uref.collection('decks');unsubD=dc.onSnapshot(decksHandler(dc),()=>{});
  unsubF=FS.collection('friendships').where('users','array-contains',u.uid).onSnapshot(friendsHandler,()=>{});
- afterSignIn();drawAcct();renderHome()}
+ loadMsgs();afterSignIn();drawAcct();renderHome()}
 function onUserDoc(s){if(s.metadata&&s.metadata.hasPendingWrites)return;const u=ACCT.user;if(!u)return;const d=(s.exists?s.data():null)||{};
- if(d.displayName!=null)u.name=d.displayName;u.username=d.username||'';u.photo=d.photo||'';u.ppub=!!d.profilePublic;
+ if(d.displayName!=null)u.name=d.displayName;u.username=d.username||'';u.photo=d.photo||'';u.ppub=!!d.profilePublic;u.desc=d.description||'';
  if(uFirst){uFirst=false;if(d.stats)ST=anon?mergeStats(d.stats,ST):normStats(d.stats);if(d.settings)SET={...SET0,...d.settings};
   try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}saveSet(false);pushUser({stats:ST,settings:SET})}
  else{if(d.stats){ST=normStats(d.stats);try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}}if(d.settings){SET={...SET0,...d.settings};saveSet(false)}}
@@ -916,30 +998,33 @@ const initial=u=>((u.name||u.email||'?').trim()[0]||'?').toUpperCase();
 function avatar(box,u,size){box.textContent='';const p=u&&(u.photo||u.gphoto);if(p){const i=document.createElement('img');i.src=p;i.alt='';i.referrerPolicy='no-referrer';box.append(i)}else if(box.id=='tabAva'&&!u){box.append(el('i',null,'fa-solid fa-user'))}else box.textContent=initial(u)}
 function drawAcct(){const u=ACCT.user,t=$('tabAva');t.textContent='';
  if(u&&(u.photo||u.gphoto)){const i=document.createElement('img');i.src=u.photo||u.gphoto;i.alt='';i.referrerPolicy='no-referrer';t.append(i)}else t.append(el('i',null,'fa-solid fa-user'));
- if(u&&!$('profile').hidden)drawProfile(false)}
+ drawAdmin();if(u&&!$('profile').hidden)drawProfile(false)}
 function drawProfile(fill){const u=ACCT.user;if(!u)return;avatar($('pfAv'),u);
- $('pfName').textContent=u.name||(u.email||'Player').split('@')[0];$('pfUser').textContent=u.username?'@'+u.username:'No username yet';$('pfMail').textContent=u.email;
+ $('pfName').textContent=u.name||(u.email||'Player').split('@')[0];appendCreator($('pfName'),u.username);
+ $('pfUser').textContent=u.username?'@'+u.username:'No username yet';appendCreator($('pfUser'),u.username);
+ $('pfMail').textContent=u.email;
+ $('pfDesc').textContent=u.desc||'';$('pfDesc').hidden=!u.desc;
  $('pfPhotoX').hidden=!u.photo;
  $('pfNote').textContent=ACCT.mode=='firebase'?'Your cards, streak and settings are saved to your account. Signing out removes them from this device until you log in again.':'Demo account for previewing. It is only saved in this browser.';
- if(fill){$('pfNameIn').value=u.name;$('pfUserIn').value=u.username;$('pfErr').textContent='';$('pfOk').textContent=''}
+ if(fill){$('pfNameIn').value=u.name;$('pfUserIn').value=u.username;$('pfDescIn').value=u.desc||'';$('pfErr').textContent='';$('pfOk').textContent=''}
  visPicker($('pfVis'),()=>u.ppub?'public':'private',v=>setPpub(v=='public'),PVIS);
  const fbm=ACCT.mode=='firebase';$('pfView').disabled=!(fbm&&u.username);$('pfLink').disabled=!(fbm&&u.username&&u.ppub);
  $('pfVisNote').textContent=!fbm?'Profiles work on the live website.':!u.username?'Pick a username above to get a profile link.':u.ppub?'Your profile is public. Cards and decks have their own setting.':'Your profile is private. Cards and decks have their own setting.';
- $('pfFriends').hidden=!fbm;drawFriends()}
+ drawFriends()}
 function openProfile(){drawProfile(true);show('profile')}
-async function saveProfile(name,un){const u=ACCT.user;
- if(ACCT.mode!='firebase'){u.name=name;u.username=un;demoSave();return}
- const uref=FS.collection('users').doc(u.uid),b=FS.batch(),data={displayName:name};
+async function saveProfile(name,un,desc){const u=ACCT.user;
+ if(ACCT.mode!='firebase'){u.name=name;u.username=un;u.desc=desc;demoSave();return}
+ const uref=FS.collection('users').doc(u.uid),b=FS.batch(),data={displayName:name,description:desc};
  if(un!==u.username){if(un){const r=FS.collection('usernames').doc(un),sn=await r.get();if(sn.exists&&sn.data().uid!==u.uid)throw new Error('That username is taken. Try another.');if(!sn.exists)b.set(r,{uid:u.uid})}
   if(u.username)b.delete(FS.collection('usernames').doc(u.username));data.username=un}
  b.set(uref,data,{merge:true});await b.commit();
  try{await FA.currentUser.updateProfile({displayName:name})}catch(e){}
- u.name=name;u.username=un;schedProf();schedPub()}
+ u.name=name;u.username=un;u.desc=desc;schedProf();schedPub()}
 $('pfSave').onclick=async()=>{const u=ACCT.user;if(!u)return;$('pfErr').textContent='';$('pfOk').textContent='';
- const name=$('pfNameIn').value.trim().slice(0,40),un=$('pfUserIn').value.trim().toLowerCase().replace(/^@/,'');
+ const name=$('pfNameIn').value.trim().slice(0,40),un=$('pfUserIn').value.trim().toLowerCase().replace(/^@/,''),desc=$('pfDescIn').value.trim().slice(0,200);
  if(un&&!/^[a-z0-9_]{3,20}$/.test(un))return $('pfErr').textContent='Username: 3 to 20 letters, numbers or _ (no spaces).';
  $('pfSave').disabled=true;
- try{await saveProfile(name,un);$('pfOk').textContent='Saved ✓';drawProfile(false);drawAcct()}catch(x){$('pfErr').textContent=x.message||'Couldn\'t save. Try again.'}
+ try{await saveProfile(name,un,desc);$('pfOk').textContent='Saved ✓';drawProfile(false);drawAcct()}catch(x){$('pfErr').textContent=x.message||'Couldn\'t save. Try again.'}
  $('pfSave').disabled=false};
 async function setPhoto(data){const u=ACCT.user;if(!u)return;
  if(ACCT.mode=='firebase')await FS.collection('users').doc(u.uid).set({photo:data},{merge:true});else demoSave();u.photo=data;schedProf();if(ACCT.mode!='firebase')demoSave();drawProfile(false);drawAcct()}
@@ -1052,7 +1137,7 @@ const deckCards=d=>d.ids.map(i=>cards.find(c=>c.id==i)).filter(Boolean);
 function addSwipeDel(cell,t,fn){const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete');b.onclick=fn;return b};cell.append(mk('l'),mk('r'),t);swipe(cell,t,()=>true)}
 function deckTile(d){const cell=el('div',null,'cell own'),t=el('div',null,'tile'),cs=deckCards(d);
  const h=el('div',null,'pickrow');h.append(document.createTextNode(cs.length+(cs.length==1?' card':' cards')));if(d.vis&&d.vis!='private')h.append(visBadge(d.vis));
- t.append(h,el('b',d.name));
+ t.append(h,el('b',d.name));if(d.desc)t.append(el('div',d.desc,'dsc'));
  const r=el('div',null,'row'),s=el('button','Study');s.disabled=!cs.length;s.onclick=()=>startStudy(cs.slice());
  const e=el('button','Edit');e.onclick=()=>openDeck(d);r.append(s,e);
  if(d.vis&&d.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-link"></i>';lk.title='Copy link';lk.setAttribute('aria-label','Copy link');lk.onclick=()=>copyText(linkFor('deck',d.id));r.append(lk)}
@@ -1062,19 +1147,25 @@ function renderDecks(){const m=$('dkList');m.textContent='';
  decks.forEach(d=>m.append(deckTile(d)))}
 async function delDeck(id){const i=decks.findIndex(d=>d.id==id);if(i<0)return;const d=decks[i];await dRemove(id);
  toast('Deck deleted',()=>{decks.splice(Math.min(i,decks.length),0,d);dPersist(d);renderDecks();schedPub()})}
-let DK=null;
-function openDeck(d){DK=d?JSON.parse(JSON.stringify(d)):{id:uid(),name:'',ids:[],vis:'private',u:Date.now()};DK.vis=DK.vis||'private';
- $('dkTitle').textContent=d?'Edit deck':'New deck';$('dkName').value=DK.name;$('dkErr').textContent='';$('dkDel').hidden=!d;
+let DK=null,dkDraft=null;
+function openDeck(d,creating=false){DK=d?JSON.parse(JSON.stringify(d)):{id:uid(),name:'',ids:[],vis:'private',u:Date.now()};DK.vis=DK.vis||'private';
+ $('dkTitle').textContent=d&&!creating?'Edit deck':'New deck';$('dkName').value=DK.name;$('dkDesc').value=DK.desc||'';$('dkErr').textContent='';$('dkDel').hidden=!d||creating;
  visPicker($('dkVis'),()=>DK.vis,v=>DK.vis=v);
  const l=$('dkCards');l.textContent='';
- if(!cards.length)l.append(el('p','You have no cards yet. Create some cards first, then add them to a deck.','note'));
- cards.forEach(c=>{const r=el('label',null,'dkrow'),k=el('input');k.type='checkbox';k.checked=DK.ids.includes(c.id);k.dataset.id=c.id;r.append(k,el('span',KIND[c.type]+': '+c.q));l.append(r)});
+ const list=[...cards];
+ DK.ids.forEach(i=>{if(!list.some(c=>c.id==i))list.push({id:i,type:'question',q:(DK.extra&&DK.extra[i])||'Card from a shared deck'})});
+ if(!list.length)l.append(el('p','You have no cards yet. Create some cards first, then add them to a deck.','note'));
+ list.forEach(c=>{const r=el('label',null,'dkrow'),k=el('input');k.type='checkbox';k.checked=DK.ids.includes(c.id);k.dataset.id=c.id;r.append(k,el('span',KIND[c.type]+': '+c.q));l.append(r)});
  openOv('ovDeck')}
-$('dkSave').onclick=()=>{const name=$('dkName').value.trim(),err=m=>$('dkErr').textContent=m;
+function restoreDraft(dr){const d={...(dr.deck||{id:uid()}),name:dr.name,desc:dr.desc,vis:dr.vis,ids:dr.ids,u:Date.now()};openDeck(d,!dr.deck)}
+$('dkNewCard').onclick=()=>{dkDraft={deck:DK?JSON.parse(JSON.stringify(DK)):null,name:$('dkName').value.trim(),desc:$('dkDesc').value.trim(),vis:DK?DK.vis:'private',
+ ids:[...$('dkCards').querySelectorAll('input:checked')].map(k=>k.dataset.id)};
+ closeOv();show('pick')};
+$('dkSave').onclick=()=>{const name=$('dkName').value.trim(),desc=$('dkDesc').value.trim().slice(0,200),err=m=>$('dkErr').textContent=m;
  if(!name)return err('Give your deck a name.');
  const ids=[...$('dkCards').querySelectorAll('input:checked')].map(k=>k.dataset.id);
  if(!ids.length)return err('Pick at least one card.');if(ids.length>100)return err('A deck can have up to 100 cards.');
- const d={id:DK.id,name,ids,vis:DK.vis,u:Date.now()};
+ const d={id:DK.id,name,desc,ids,vis:DK.vis,u:Date.now()};
  const i=decks.findIndex(x=>x.id==d.id);if(i<0)decks.unshift(d);else decks[i]=d;
  dPersist(d);closeOv();setView('decks');renderDecks();schedPub();toast('Deck saved')};
 $('dkDel').onclick=()=>{const id=DK.id;closeOv();delDeck(id)};
@@ -1082,9 +1173,9 @@ $('dkNew').onclick=()=>openDeck(null);
 
 /* home views */
 let hv='cards';
-function setView(v){hv=v;$('vCards').hidden=v!='cards';$('vDecks').hidden=v!='decks';$('vDisc').hidden=v!='disc';$('hHero').hidden=$('streakNote').hidden=v!='cards';
+function setView(v){hv=v;$('vCards').hidden=v!='cards';$('vDecks').hidden=v!='decks';$('hHero').hidden=$('streakNote').hidden=v!='cards';
  document.querySelectorAll('#hSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
- if(v=='decks')renderDecks();if(v=='disc')loadDisc()}
+ if(v=='decks')renderDecks()}
 document.querySelectorAll('#hSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 
 /* mirror public things so other people can read them */
@@ -1092,7 +1183,7 @@ let pubCache=null,pubT=0,pubBusy=false;
 function pubDocs(){const u=ACCT.user,m=new Map();if(!u)return m;
  const add=(kind,id,vis,title,payload,count)=>{const json=JSON.stringify(payload),d={kind,owner:u.uid,vis,listed:vis=='public',title,json,count,ou:u.username||'',on:u.name||''};d.sig=sig([vis,title,json,d.ou,d.on].join('|'));d.t=Date.now();m.set(pubId(kind,id),d)};
  cards.forEach(c=>{if(c.vis=='public'||c.vis=='unlisted')add('card',c.id,c.vis,c.q,{...c,vis:undefined},1)});
- decks.forEach(d=>{if(d.vis=='public'||d.vis=='unlisted'){const cs=deckCards(d).map(c=>({...c,vis:undefined}));add('deck',d.id,d.vis,d.name,{name:d.name,cards:cs},cs.length)}});
+ decks.forEach(d=>{if(d.vis=='public'||d.vis=='unlisted'){const cs=deckCards(d).map(c=>({...c,vis:undefined}));add('deck',d.id,d.vis,d.name,{name:d.name,desc:d.desc||'',cards:cs},cs.length)}});
  return m}
 function schedPub(){if(!canShare()||!cLoaded||!dLoaded)return;clearTimeout(pubT);pubT=setTimeout(runPub,900)}
 async function runPub(){if(pubBusy){schedPub();return}pubBusy=true;
@@ -1110,7 +1201,7 @@ async function runPub(){if(pubBusy){schedPub();return}pubBusy=true;
 let profT=0,profSig='',profReady=false;
 function schedProf(){if(!canShare()||!profReady)return;clearTimeout(profT);profT=setTimeout(pushProfile,800)}
 function pushProfile(){const u=ACCT.user;if(!canShare()||!profReady)return;
- const d={uid:u.uid,username:u.username||'',name:u.name||'',photo:u.photo||'',public:!!u.ppub,days:ST.days.slice(-400),best:ST.best};
+ const d={uid:u.uid,username:u.username||'',name:u.name||'',photo:u.photo||'',desc:u.desc||'',public:!!u.ppub,days:ST.days.slice(-400),best:ST.best};
  const s=sig(JSON.stringify(d));if(s==profSig)return;profSig=s;d.t=Date.now();
  FS.collection('profiles').doc(u.uid).set(d).catch(()=>{profSig=''})}
 function setPpub(on){const u=ACCT.user;if(!u)return;u.ppub=on;if(ACCT.mode=='firebase'){pushUser({profilePublic:on});schedProf()}drawProfile(false)}
@@ -1125,27 +1216,32 @@ async function addFriend(uid,hint){const me=ACCT.user;if(!me)return openAuth('up
 const acceptFriend=f=>frRef(f.id).set({status:'accepted',names:{[ACCT.user.uid]:myNames()}},{merge:true});
 const dropFriend=id=>frRef(id).delete();
 function friendsHandler(s){fr=s.docs.map(d=>({id:d.id,...d.data()})).filter(f=>Array.isArray(f.users));drawFriends();drawFriendBtn();
- const n=ACCT.user?fr.filter(f=>f.status=='pending'&&f.from!=ACCT.user.uid).length:0;document.querySelector('.tab[data-tab=profile]').classList.toggle('has',n>0)}
+ const n=ACCT.user?fr.filter(f=>f.status=='pending'&&f.from!=ACCT.user.uid).length:0;
+ document.querySelectorAll('.tab[data-tab=friends]').forEach(b=>b.classList.toggle('has',n>0));
+ $('mFr').querySelector('.ti').classList.toggle('has',n>0)}
 function sure(b,label,fn){b.onclick=()=>{if(b.dataset.s){fn();return}b.dataset.s=1;const o=b.innerHTML;b.textContent='Tap again';setTimeout(()=>{delete b.dataset.s;b.innerHTML=o},3000)}}
 function goUser(name){name=String(name||'').trim().toLowerCase().replace(/^@/,'');if(!name)return false;location.hash='#/u/'+encodeURIComponent(name);return true}
 function frow(f,btns){const me=ACCT.user.uid,o=f.users.find(x=>x!=me),nm=(f.names&&f.names[o])||{},r=el('div',null,'frow'),a=el('div',null,'av');avatar(a,{name:nm.n||nm.u||'?'});
- const m=el('div');m.append(el('b',nm.n||(nm.u?'@'+nm.u:'Chess player')));if(nm.u)m.append(el('div','@'+nm.u,'note'));
+ const m=el('div'),b=el('b',nm.n||(nm.u?'@'+nm.u:'Chess player'));appendCreator(b,nm.u);m.append(b);
+ if(nm.u){const u=el('div','@'+nm.u,'note');appendCreator(u,nm.u);m.append(u)}
  m.style.cursor='pointer';m.onclick=()=>nm.u?goUser(nm.u):openUserId(o,'');
  r.append(a,m);btns.forEach(b=>r.append(b));return r}
-function drawFriends(){const box=$('pfFr');box.textContent='';const me=ACCT.user;if(!me||ACCT.mode!='firebase')return;
+function drawFriends(){const box=$('pfFr');box.textContent='';const me=ACCT.user;
+ if(!me||ACCT.mode!='firebase'){const n=el('p',ACCT.mode=='firebase'?'Sign in to see your friends and friend requests.':'Friends work on the live website.','note');
+  if(ACCT.mode=='firebase'){const l=el('button','Sign up or log in','linkbtn');l.type='button';l.onclick=()=>openAuth('up');n.append(' ',l)}
+  box.append(n);return}
  const sec=(t,l,mk)=>{if(!l.length)return;box.append(el('h2',t));l.forEach(f=>box.append(mk(f)))};
  const btn=(t,cls,fn)=>{const b=el('button',t,cls||'');b.onclick=fn;return b};
  sec('Friend requests',fr.filter(f=>f.status=='pending'&&f.from!=me.uid),f=>frow(f,[btn('Accept','p',()=>acceptFriend(f)),btn('Decline','',()=>dropFriend(f.id))]));
  sec('Friends',fr.filter(f=>f.status=='accepted'),f=>{const b=btn('Remove');sure(b,'',()=>dropFriend(f.id));return frow(f,[b])});
  sec('Sent requests',fr.filter(f=>f.status=='pending'&&f.from==me.uid),f=>frow(f,[btn('Cancel','',()=>dropFriend(f.id))]));
  if(!fr.length)box.append(el('p','No friends yet. Find someone by username, open their profile and tap Add friend.','note'))}
-$('pfFind').onsubmit=e=>{e.preventDefault();$('pfFindErr').textContent='';if(!goUser($('pfFindIn').value))$('pfFindErr').textContent='Type a username first.'};
-
 /* discover */
 let discT=0;
 function pubTile(r){const cell=el('div',null,'cell'),t=el('div',null,'tile'),isD=r.kind=='deck';let pl=null;try{pl=JSON.parse(r.json)}catch(e){}
  const h=el('div',null,'pickrow');h.append(document.createTextNode(isD?(r.count||0)+(r.count==1?' card':' cards'):(pl&&KIND[pl.type])||'Card'));
- t.append(h,el('b',r.title||'Untitled'),el('small','by '+(r.ou?'@'+r.ou:r.on||'a chess player')));
+ t.append(h,el('b',r.title||'Untitled'));if(isD&&pl&&pl.desc)t.append(el('div',pl.desc,'dsc'));
+ const by=el('small','by '+(r.ou?'@'+r.ou:r.on||'a chess player'));appendCreator(by,r.ou);t.append(by);
  const row=el('div',null,'row'),o=el('button','Open','p'),s=el('button','Study');
  o.onclick=()=>{location.hash='#/'+r.kind[0]+'/'+r.id};
  s.onclick=()=>{const l=isD?((pl&&pl.cards)||[]).filter(valid):pl&&valid(pl)?[pl]:[];if(l.length)startStudy(l)};
@@ -1175,13 +1271,14 @@ async function openUser(name){show('user');curU=null;uMsg('Loading…');
 function chip(ic,t){const c=el('span',null,'chip');c.innerHTML='<i class="fa-solid '+ic+'"></i> ';c.append(document.createTextNode(t));return c}
 async function openUserId(uid,hint){show('user');curU={uid,hint:hint||''};delete pcache[uid];uMsg('Loading…');
  const me=ACCT.user,self=!!me&&me.uid==uid;let p;
- if(self)p={uid,username:me.username,name:me.name,photo:me.photo,public:!!me.ppub,days:ST.days,best:ST.best};else p=await getProfile(uid);
+ if(self)p={uid,username:me.username,name:me.name,photo:me.photo,desc:me.desc||'',public:!!me.ppub,days:ST.days,best:ST.best};else p=await getProfile(uid);
  if(!curU||curU.uid!=uid)return;
  const open=!!p&&(p.public||self),un=(p&&p.username)||hint||'';curU.hint=un;
  $('uMsg').textContent='';$('uBox').hidden=false;
  avatar($('uAv'),{name:(p&&p.name)||un||'?',photo:open?p.photo:''});
- $('uName').textContent=open?(p.name||(un?'@'+un:'Chess player')):(un?'@'+un:'Chess player');
- $('uUser').textContent=open&&un?'@'+un:'';
+ $('uName').textContent=open?(p.name||(un?'@'+un:'Chess player')):(un?'@'+un:'Chess player');appendCreator($('uName'),un);
+ $('uUser').textContent=open&&un?'@'+un:'';appendCreator($('uUser'),open?un:'');
+ $('uDesc').textContent=open&&p&&p.desc?p.desc:'';$('uDesc').hidden=!(open&&p&&p.desc);
  const st=$('uStats');st.textContent='';$('uPub').hidden=!open;
  $('uNote').textContent=!open?'This profile is private.':self?(p.public?'This is how others see your profile.':'Your profile is private, so only you can see this.'):'';
  $('uShare').hidden=!(open&&un);
@@ -1199,7 +1296,7 @@ async function openUserId(uid,hint){show('user');curU={uid,hint:hint||''};delete
   const ids=q.docs.map(d=>d.data()).filter(f=>f.status=='accepted'&&Array.isArray(f.users)).map(f=>f.users.find(x=>x!=uid));
   st.append(chip('fa-user-group',ids.length+(ids.length==1?' friend':' friends')));
   const ps=await Promise.all(ids.slice(0,24).map(getProfile));if(!curU||curU.uid!=uid)return;
-  ps.forEach(f=>{if(!f||!f.public)return;const b=el('button',null,'fchip'),a=el('span',null,'av');avatar(a,f);b.append(a,document.createTextNode(f.name||'@'+f.username));b.onclick=()=>f.username?goUser(f.username):openUserId(f.uid,'');fl.append(b)});
+  ps.forEach(f=>{if(!f||!f.public)return;const b=el('button',null,'fchip'),a=el('span',null,'av');avatar(a,f);b.append(a,document.createTextNode(f.name||'@'+f.username));appendCreator(b,f.username);b.onclick=()=>f.username?goUser(f.username):openUserId(f.uid,'');fl.append(b)});
   $('uFH').hidden=!fl.children.length}
  catch(e){}}
 function drawFriendBtn(){const b=$('uFr');b.textContent='';if(!curU||$('user').hidden||ACCT.mode!='firebase')return;const me=ACCT.user;if(me&&me.uid==curU.uid)return;
@@ -1221,24 +1318,34 @@ async function openShared(id){show('shared');SH=null;sMsg('Loading…');
  if(!r)return sMsg('This link doesn\'t work. It may have been deleted or set to private.');
  let pl;try{pl=JSON.parse(r.json)}catch(e){return sMsg('This link is broken.')}
  const isD=r.kind=='deck',list=isD?(pl.cards||[]).filter(valid):valid(pl)?[pl]:[];
- SH={id,r,list,name:isD?pl.name:null};
+ SH={id,r,list,name:isD?pl.name:null,desc:isD?(pl.desc||''):''};
  $('sMsg').textContent='';$('sBox').hidden=false;
  $('sKind').textContent='';$('sKind').append(visBadge(r.vis),document.createTextNode(isD?'  Deck':'  Card'));
  $('sTitle').textContent=r.title||'Untitled';
  const by=$('sBy');by.textContent='';
- if(r.ou){by.append('by ');const l=el('button','@'+r.ou,'linkbtn');l.onclick=()=>goUser(r.ou);by.append(l)}else by.append('by '+(r.on||'a chess player'));
+ if(r.ou){by.append('by ');const l=el('button','@'+r.ou,'linkbtn');l.onclick=()=>goUser(r.ou);by.append(l);appendCreator(by,r.ou)}
+ else{by.append('by '+(r.on||'a chess player'));appendCreator(by,r.ou)}
+ $('sDesc').textContent=SH.desc;$('sDesc').hidden=!SH.desc;
+ $('sEdit').hidden=!isD;
  $('sStudy').disabled=!list.length;$('sSave').disabled=!list.length;
  $('sCount').textContent=list.length+(list.length==1?' card':' cards');
  const sl=$('sList');sl.textContent='';list.forEach(c=>sl.append(viewTile(c)))}
 function viewTile(c){const cell=el('div',null,'cell'),t=el('div',null,'tile');
  t.append(el('div',KIND[c.type],'pickrow'),el('b',c.q));const r=el('div',null,'row'),s=el('button','Study'),v=el('button','Save a copy');
  s.onclick=()=>startStudy([c]);v.onclick=()=>saveCopies([c]);r.append(s,v);t.append(r);cell.append(t);return cell}
-function saveCopies(list,deckName){list=list.filter(valid);if(!list.length)return;const ids=[];
+function saveCopies(list,deckName,deckDesc){list=list.filter(valid);if(!list.length)return;const ids=[];
  list.forEach(c=>{const n={...c,id:uid(),vis:undefined};cards.unshift(n);ids.push(n.id);persist(n)});
- if(deckName){const d={id:uid(),name:deckName,ids,vis:'private',u:Date.now()};decks.unshift(d);dPersist(d)}
+ if(deckName){const d={id:uid(),name:deckName,desc:deckDesc||'',ids,vis:'private',u:Date.now()};decks.unshift(d);dPersist(d)}
  renderHome();toast(list.length+(list.length==1?' card':' cards')+' saved to your library')}
 $('sStudy').onclick=()=>SH&&SH.list.length&&startStudy(SH.list.slice());
-$('sSave').onclick=()=>SH&&saveCopies(SH.list,SH.name);
+$('sSave').onclick=()=>SH&&saveCopies(SH.list,SH.name,SH.desc);
+$('sEdit').onclick=()=>{if(!SH||SH.r.kind!='deck')return;if(!ACCT.user)return openAuth('up');
+ if(!SH.list.length)return toast('This deck has no cards yet.');
+ const ownId=SH.r.owner==ACCT.user.uid?SH.id.slice((SH.r.owner+'_d_').length):null;
+ let d=decks.find(x=>x.id==ownId);
+ if(!d){saveCopies(SH.list,SH.name,SH.desc);d=decks[0];goHome();setView('decks');toast('Saved a copy — you can now add or remove cards.')}
+ d.extra=Object.fromEntries(SH.list.map(c=>[c.id,c.q]));
+ openDeck(d,!ownId)};
 $('sCopy').onclick=()=>copyText(baseUrl()+'#/'+SH.r.kind[0]+'/'+SH.id);
 function route(){const h=location.hash.replace(/^#\/?/,'').split('/');
  if(h[0]=='u'&&h[1])return openUser(decodeURIComponent(h[1]).toLowerCase());
@@ -1258,7 +1365,7 @@ function drawRail(){const s=streak();$('rStreak').textContent=s.count;$('rStreak
  $('rTip').textContent=TIPS[Math.floor(Date.now()/864e5)%TIPS.length]}
 $('rStudy').onclick=()=>{goHome();setView('cards');$('studyBtn').click()};
 $('rNew').onclick=()=>{clearHash();show('pick')};
-$('rDisc').onclick=()=>{goHome();setView('disc')};
+$('rDisc').onclick=()=>{goHome();show('disc');loadDisc()};
 
 renderHome();drawStreak();startAuth();
 window.claude?.hot?.snapshot?.(()=>({view:['home','pick','editor','study'].find(s=>!$(s).hidden),D:D&&{...D,q:$('fQ').value,a:$('fA').value,x:$('fX').value,mode:$('fMode').value,fen:D.type=='board'||(D.type=='puzzle'&&!rec)?toPlace(EB.map):D.fen},title:$('edTitle').textContent}));
