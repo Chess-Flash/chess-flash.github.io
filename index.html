@@ -6,6 +6,8 @@
 <title>ChessFlash - Chess flashcards</title>
 <meta name="description" content="Make your own chess flashcards, board-position cards and interactive puzzles. Study openings, tactics and endgames, and keep your daily streak going.">
 <meta name="theme-color" content="#4f7d2d">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.png">
 <meta property="og:type" content="website">
@@ -125,15 +127,15 @@ body.studying #tabbar{display:none}
 </head>
 <body>
 <style>
-:root{--p1:var(--acc);--p2:#e8c63a}body[data-pal=blue]{--p1:#3a7cc4;--p2:#5fd0e0}body[data-pal=purple]{--p1:#8250c4;--p2:#f08ac0}body[data-pal=sunset]{--p1:#e0762a;--p2:#f2c230}body[data-pal=wood]{--p1:#9a6a3a;--p2:#d9b27a}body[data-pal=gray]{--p1:#6d7480;--p2:#b9bfc8}
+:root{--p1rgb:79,125,45;--p2rgb:232,198,58;--p1:rgb(var(--p1rgb));--p2:rgb(var(--p2rgb));color-scheme:light dark}
 .bg.still i{animation:none}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--p1) 22%,transparent),transparent 55%),radial-gradient(circle at 95% 100%,color-mix(in srgb,var(--p2) 20%,transparent),transparent 55%),var(--bg)}
-.bg::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(color-mix(in srgb,var(--p1) 7%,transparent) 0 25%,transparent 0 50%) 0 0/128px 128px}
-.bg i{position:absolute;color:var(--p1);opacity:.11;animation:drift 14s ease-in-out infinite alternate}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 10% 0%,rgba(var(--p1rgb),.22),transparent 55%),radial-gradient(circle at 95% 100%,rgba(var(--p2rgb),.20),transparent 55%),var(--bg)}
+#bg::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(rgba(var(--p1rgb),.07) 0 25%,transparent 0 50%) 0 0/128px 128px}
+#bg i{position:absolute;color:var(--p1);opacity:.11;animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{translate:0 -36px;rotate:14deg}}
 .note,.bar b,h2{text-shadow:0 0 6px var(--bg)}
 </style>
-<div class="bg" aria-hidden="true">
+<div class="bg" id="bg" aria-hidden="true">
 <i class="fa-solid fa-chess-knight" style="left:4%;top:18%;font-size:110px;rotate:-15deg"></i>
 <i class="fa-solid fa-chess-queen" style="right:5%;top:10%;font-size:130px;rotate:12deg;animation-delay:-4s"></i>
 <i class="fa-solid fa-chess-rook" style="left:12%;bottom:6%;font-size:120px;rotate:8deg;animation-delay:-8s"></i>
@@ -415,6 +417,7 @@ section:not([hidden]){animation:rise .3s backwards}
 <div class="set"><div><b>Confetti</b><small>Celebrate when you solve a card</small></div><button id="tgConf" class="tg" aria-label="Confetti" aria-pressed="true"></button></div>
 <div class="set"><div><b>Moving background pieces</b><small>Turn off to keep them still</small></div><button id="tgMove" class="tg" aria-label="Moving background pieces" aria-pressed="true"></button></div>
 <a id="kofi" class="set" hidden target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div><b><i class="fa-solid fa-heart" style="color:#e5484d"></i> Support ChessFlash</b><small>Enjoying it? Buy me a coffee on Ko-fi</small></div><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+<div class="set" style="display:block"><b>Appearance</b><small>Follow your device, or choose light or dark</small><div class="row" id="themePick" style="margin-top:8px"></div></div>
 <div class="set" style="display:block"><b>Background colors</b><div class="pals" id="pals"></div></div>
 </div></div>
 <div id="ovDeck" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Deck">
@@ -792,8 +795,9 @@ const play=mover(SB,$('stBoard'),()=>SG,()=>deck[idx]?.type=='puzzle'&&!busy&&st
  feedback(true,'✓ Correct move, keep going.',true);ding();busy=true;
  timer=setTimeout(()=>{const r=c.line[step++];mv(SG,r);SB.map=toMap(SG.fen().split(' ')[0]);SB.last=[r.slice(0,2),r.slice(2,4)];busy=false;SB.draw()},600)});
 let AC=null;
-const SET0={sound:true,confetti:true,move:true,pal:'green'};let SET={...SET0};
+const SET0={sound:true,confetti:true,move:true,pal:'green',theme:'auto'};let SET={...SET0};
 try{SET={...SET0,...JSON.parse(localStorage.getItem('chessflash.settings'))}}catch(e){}
+SET.theme=SET.theme||'auto';
 function ding(){if(!SET.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
  [880,1318.5].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.07,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.6);
@@ -818,10 +822,21 @@ function drawProgress(){const s=streak(),tot=ST.right+ST.wrong,g=$('pgStats');g.
  [['fa-fire',s.count,'Day streak'],['fa-trophy',Math.max(ST.best,s.count),'Best streak'],['fa-circle-check',ST.right,'Correct answers'],['fa-bullseye',tot?Math.round(ST.right/tot*100)+'%':'–','Accuracy'],['fa-layer-group',cards.length,'Your cards']].forEach(([ic,v,l])=>{const d=el('div',null,'stat');d.append(el('i',null,'fa-solid '+ic),el('b',String(v)),el('span',l));g.append(d)});
  const w=$('week');w.textContent='';const set=new Set(ST.days);
  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const x=el('div',null,'wd'+(set.has(day(d))?' on':'')+(i==0?' today':''));x.append(el('i',null,'fa-solid fa-check'),el('span',d.toLocaleDateString(undefined,{weekday:'short'})));w.append(x)}}
-const PALS=[['green','Green','#4f7d2d'],['blue','Blue','#3a7cc4'],['purple','Purple','#8250c4'],['sunset','Sunset','#e0762a'],['wood','Wood','#9a6a3a'],['gray','Gray','#6d7480'],['none','None','transparent']];
-function applySet(){document.body.dataset.pal=SET.pal;document.querySelector('.bg').hidden=SET.pal=='none';document.querySelector('.bg').classList.toggle('still',!SET.move);
+const PALRGB={
+ light:{green:['79,125,45','232,198,58'],blue:['58,124,196','95,208,224'],purple:['130,80,196','240,138,192'],sunset:['224,118,42','242,194,48'],wood:['154,106,58','217,178,122'],gray:['109,116,128','185,191,200']},
+ dark:{green:['129,182,76','232,198,58'],blue:['79,144,216','95,208,224'],purple:['162,110,224','240,138,192'],sunset:['232,139,66','242,194,48'],wood:['185,138,86','217,178,122'],gray:['141,148,160','194,200,208']}};
+const PALS=[['green','Green'],['blue','Blue'],['purple','Purple'],['sunset','Sunset'],['wood','Wood'],['gray','Gray'],['none','None']];
+const darkMode=()=>{const t=SET.theme||'auto';return t=='dark'||(t=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+function applySet(){const dark=darkMode();if(SET.theme=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=SET.theme;
+ const pal=(PALRGB[dark?'dark':'light'])[SET.pal]||PALRGB[dark?'dark':'light'].green,root=document.documentElement.style;
+ root.setProperty('--p1rgb',pal[0]);root.setProperty('--p2rgb',pal[1]);root.setProperty('--p1','rgb('+pal[0]+')');root.setProperty('--p2','rgb('+pal[1]+')');
+ document.body.dataset.pal=SET.pal;$('bg').hidden=SET.pal=='none';$('bg').classList.toggle('still',!SET.move);
  $('tgSound').setAttribute('aria-pressed',SET.sound);$('tgConf').setAttribute('aria-pressed',SET.confetti);$('tgMove').setAttribute('aria-pressed',SET.move&&SET.pal!='none');$('tgMove').disabled=SET.pal=='none';
- $('pals').textContent='';PALS.forEach(([k,n,c])=>{const b=el('button',null,SET.pal==k?'on':''),d=el('i');d.style.background=k=='none'?'repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)':c;b.append(d,document.createTextNode(k=='none'?'No background':n));b.onclick=()=>{SET.pal=k;saveSet()};$('pals').append(b)})}
+ $('themePick').textContent='';[['auto','Auto'],['light','Light'],['dark','Dark']].forEach(([k,t])=>{const b=el('button',t,(SET.theme||'auto')==k?'on':'');b.type='button';b.onclick=()=>{SET.theme=k;saveSet()};$('themePick').append(b)});
+ $('pals').textContent='';PALS.forEach(([k,n])=>{const b=el('button',null,SET.pal==k?'on':''),d=el('i');
+  d.style.background=k=='none'?'repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)':'rgb('+(PALRGB[dark?'dark':'light'][k]?PALRGB[dark?'dark':'light'][k][0]:'79,125,45')+')';
+  b.append(d,document.createTextNode(k=='none'?'No background':n));b.onclick=()=>{SET.pal=k;saveSet()};$('pals').append(b)})}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!SET.theme||SET.theme=='auto')applySet()});
 function saveSet(push=true){try{localStorage.setItem('chessflash.settings',JSON.stringify(SET))}catch(e){}applySet();if(push)pushUser({settings:SET})}
 $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
