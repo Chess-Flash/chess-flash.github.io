@@ -22,8 +22,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{--bg:#f1f0ea;--card:#fff;--text:#24261f;--mut:#6d7064;--line:#dddbd0;--acc:#4f7d2d;--accT:#fff;--bad:#b83a2e;--light:#eeeed2;--dark:#769656}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1e1b;--card:#292a26;--text:#ecece6;--mut:#a2a597;--line:#3d3f38;--acc:#81b64c;--accT:#11170a;--bad:#e56b5f}}
-:root[data-theme=dark]{--bg:#1d1e1b;--card:#292a26;--text:#ecece6;--mut:#a2a597;--line:#3d3f38;--acc:#81b64c;--accT:#11170a;--bad:#e56b5f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1e1b;--card:#292a26;--text:#ecece6;--mut:#a2a597;--line:#3d3f38;--acc:#81b64c;--accT:#11170a;--bad:#e56b5f;color-scheme:dark}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{--bg:#1d1e1b;--card:#292a26;--text:#ecece6;--mut:#a2a597;--line:#3d3f38;--acc:#81b64c;--accT:#11170a;--bad:#e56b5f;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -828,6 +829,7 @@ const PALRGB={
 const PALS=[['green','Green'],['blue','Blue'],['purple','Purple'],['sunset','Sunset'],['wood','Wood'],['gray','Gray'],['none','None']];
 const darkMode=()=>{const t=SET.theme||'auto';return t=='dark'||(t=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)};
 function applySet(){const dark=darkMode();if(SET.theme=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=SET.theme;
+ document.querySelector('meta[name=theme-color]').content=dark?'#1d1e1b':'#4f7d2d';
  const pal=(PALRGB[dark?'dark':'light'])[SET.pal]||PALRGB[dark?'dark':'light'].green,root=document.documentElement.style;
  root.setProperty('--p1rgb',pal[0]);root.setProperty('--p2rgb',pal[1]);root.setProperty('--p1','rgb('+pal[0]+')');root.setProperty('--p2','rgb('+pal[1]+')');
  document.body.dataset.pal=SET.pal;$('bg').hidden=SET.pal=='none';$('bg').classList.toggle('still',!SET.move);
