@@ -146,11 +146,11 @@ body.studying #tabbar{display:none}
 <style>
 @media(max-width:480px){header{padding:10px 10px!important;gap:5px!important}header button{padding:8px 10px}.logo span{display:none}.streak{padding:7px 10px}}
 header{display:flex;align-items:center;gap:8px;max-width:1000px;margin:auto;padding:14px 16px}
-.logo{font-size:22px;font-weight:800;margin-right:auto;display:flex;gap:9px;align-items:center}
+.logo{font-size:22px;font-weight:800;margin-right:auto;display:flex;gap:9px;align-items:center;border:0;background:none;padding:0;text-align:left}
 .streak{font-weight:800;padding:8px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}.streak.hot{color:#e8741a;border-color:#e8741a}.streak i{margin-right:3px}.bump{animation:pop .6s}.logo em{font-style:normal;color:var(--acc)}.logo .front{transition:transform .35s;transform-origin:21px 25px}.logo:hover .front{transform:rotate(-10deg)}
-main{max-width:1000px;margin:auto;padding:4px 16px 100px}
+main{max-width:1000px;margin:auto;padding:4px 16px 165px}
 </style>
-<header><div class="logo"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="13" y="4" width="28" height="36" rx="7" fill="#b9cf98" transform="rotate(12 27 22)"/><g class="front"><rect x="6" y="6" width="30" height="38" rx="7" fill="#4f7d2d"/><path d="M24.500 11 12 28h8.500l-2.500 12L30.500 23H22z" fill="#ffe34d" stroke="#2f4d18" stroke-width="1.5" stroke-linejoin="round"/></g></svg><span>Chess<em>Flash</em></span></div>
+<header><button class="logo" id="logoHome" type="button" aria-label="ChessFlash home" title="Home"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="13" y="4" width="28" height="36" rx="7" fill="#b9cf98" transform="rotate(12 27 22)"/><g class="front"><rect x="6" y="6" width="30" height="38" rx="7" fill="#4f7d2d"/><path d="M24.500 11 12 28h8.500l-2.500 12L30.500 23H22z" fill="#ffe34d" stroke="#2f4d18" stroke-width="1.5" stroke-linejoin="round"/></g></svg><span>Chess<em>Flash</em></span></button>
 <button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnAdmin" class="ib" aria-label="Admin panel" title="Admin panel" hidden><i class="fa-solid fa-hammer"></i></button><button id="btnMsg" class="ib" aria-label="Messages" title="Messages"><i class="fa-solid fa-bullhorn"></i><b class="dot" id="msgDot" hidden></b></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
 <main>
 <style>
@@ -179,7 +179,6 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 </style>
 <section id="home">
 <div id="msgBanner" hidden><i class="fa-solid fa-hammer creator"></i><span id="msgBannerT"></span><button id="msgBannerRead" class="p">Read</button><button id="msgBannerX" aria-label="Dismiss">✕</button></div>
-<div class="mnav"><button id="mDisc" type="button"><span class="ti"><i class="fa-solid fa-compass"></i></span>Discover</button><button id="mFr" type="button"><span class="ti"><i class="fa-solid fa-user-group"></i></span>Friends</button></div>
 <div class="hero" id="hHero"><h1>Learn chess, one card at a time</h1>
 <button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button></div>
 <p id="streakNote" class="note" style="text-align:center;margin:-14px 0 20px"></p>
@@ -210,6 +209,7 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 <div class="pcard">
 <form id="fpForm" class="row" style="flex-wrap:nowrap"><input id="fpIn" placeholder="Find someone by username" aria-label="Find someone by username" autocomplete="off" style="flex:1;min-width:0"><button class="p">Find</button></form>
 <p class="note" id="fpMsg" role="status"></p>
+<div id="fpRes"></div>
 </div>
 <div class="pcard" id="pfFriends"><b>Your friends</b><div id="pfFr"></div></div>
 </div>
@@ -403,6 +403,7 @@ section:not([hidden]){animation:rise .3s backwards}
 <div class="rc"><h4>Chess tip of the day</h4><div id="rTip"></div></div>
 <div class="rc"><h4>Jump to</h4><div class="row"><button id="rStudy" class="p"><i class="fa-solid fa-bolt"></i> Study</button><button id="rNew"><i class="fa-solid fa-plus"></i> New card</button><button id="rDisc"><i class="fa-solid fa-compass"></i> Discover</button></div></div>
 </aside>
+<div class="mnav" id="mNav"><button id="mDisc" type="button"><span class="ti"><i class="fa-solid fa-compass"></i></span>Discover</button><button id="mFr" type="button"><span class="ti"><i class="fa-solid fa-user-group"></i></span>Friends</button></div>
 <nav id="tabbar" aria-label="Main">
 <button class="tab on" data-tab="home"><span class="ti"><i class="fa-solid fa-house"></i></span>Home</button>
 <button class="tab pc" data-tab="disc"><span class="ti"><i class="fa-solid fa-compass"></i></span>Discover</button>
@@ -518,10 +519,18 @@ header{max-width:1500px;padding-left:12px;padding-right:12px}
 .tab.mid.has .ti::after{display:none}
 #rail{display:none}
 .tab.pc{display:none}
-.mnav{display:flex;gap:8px;margin:2px 0 14px}
-.mnav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px}
+.mnav{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;gap:8px;padding:6px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 -4px 18px #0002}
+.mnav button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 8px}
 .mnav .ti{position:relative;font-size:18px}
 .mnav .ti.has::after{content:"";position:absolute;top:-3px;right:-9px;width:10px;height:10px;border-radius:50%;background:#e8451a;border:2px solid var(--card)}
+body.studying .mnav{display:none}
+.fres{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-top:10px;border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));border:1px solid var(--line);cursor:pointer}
+.fres:hover{border-color:var(--acc)}
+.fres .av{width:40px;height:40px;font-size:17px;box-shadow:none;flex:none}
+.fres .finfo{flex:1;min-width:0;display:flex;flex-direction:column}
+.fres b{font-size:15px;display:flex;align-items:center;gap:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fres .note{margin:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icobtn{flex:none;width:38px;height:38px;padding:0;border-radius:12px;font-size:16px;display:flex;align-items:center;justify-content:center}
 .dsc{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .creator{color:var(--acc);margin-left:4px;vertical-align:baseline}
 #msgBanner{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;padding:11px 14px;margin:2px 0 14px;font-weight:600}
@@ -643,7 +652,7 @@ function mover(B,el,getGame,canMove,done){
 
 /* navigation + home */
 const SECS=['home','pick','editor','study','profile','progress','notes','note','user','shared','disc','friends'];
-function show(id){if(!$('note').hidden&&id!='note')leaveNote();document.body.classList.toggle('studying',id=='study');for(const s of SECS)$(s).hidden=s!=id;window.scrollTo(0,0);
+function show(id){if(!$('note').hidden&&id!='note')leaveNote();document.body.classList.toggle('studying',id=='study');for(const s of SECS)$(s).hidden=s!=id;$('mNav').hidden=id!='home';window.scrollTo(0,0);
  const t={home:'home',notes:'notes',note:'notes',pick:'create',editor:'create',profile:'profile',user:'home',shared:'home',disc:'disc',friends:'friends'}[id];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t))}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 let off=new Set(),selecting=false;
@@ -844,7 +853,7 @@ $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
 $('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[
-['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)']],
+['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)','Put the Discover & Friends in a more convenient place, cause these two shall not be at the top.',"On phone, when you search someone, you see a BIG profile with their information. I want to change so that the profile info is smaller. Also change the ‘Add Friend’ to just an icon, for example a plus sign or a man or both. You choose. So with that out of the way, we need to add so that you can view their profile by tapping on their profile. Where it says the streak, public cards/decks and so on and so on.",'You can access home by tapping on the logo ‘ChessFlash’ top left.','Setup the firebase, so I can send my messages on the admin panel!']],
 ['Update 2','19 Dec 2026',['Bottom taskbar: Home, Notes, Create and Profile.','Notes: write, edit and delete notes, like Apple Notes. Search them, and tap the info icon to learn how it works.','Delete cards: swipe a card left or right, or turn on Select and tap the red button on its side. You can undo.','Sign up and log in with Google or any email, plus a Profile page with photo, display name, username, settings and sign out.','When you are signed in, your cards, streak and settings are saved to your account.','A warning when you are not signed in, with Sign in, Ok I understand and Don\'t ask again.','Settings: turn confetti on or off.','New Progress page (tap the flame at the top, or open it from Profile): streak, best streak, correct answers, accuracy and the last 7 days.','Decks: group your cards into playlists you can study.','Public, Unlisted or Private for every card and deck. Public shows everyone, Unlisted only people with the link, Private only you.','Public profiles with your streak, friends, decks and cards. Choose Public or Private in Profile, and copy your profile link.','Friends: send, accept, decline and remove friend requests.','Discover: browse public decks and cards, and find people by username.','Open shared links to study a deck or card, or save a copy to your own library.','Full-screen layout: a side menu and a side panel on computers, and less empty space on phones.']],
 ['Update 1','17-19 Dec 2026',['Question, chess board and interactive puzzle cards, with Create, Customize and example cards.','All cards in one list, a Select button and a big Study button.','Green check and red cross feedback, soft ding, confetti, more animations and a new logo.','Daily streak, Skip and Next buttons, and chessboard backgrounds.','Settings: sound, moving background pieces, background colors, and this update log.','Chess.com style moves (dots and rings), pieces that follow your finger, and touch dragging on phones.','The study screen fits on one phone screen.']]];
 function openOv(id){const o=$(id);o.hidden=false;(o.querySelector('.p')||o.querySelector('[data-close]')).focus()}
@@ -1232,7 +1241,7 @@ async function addFriend(uid,hint){const me=ACCT.user;if(!me)return openAuth('up
  await frRef(frId(me.uid,uid)).set({users:[me.uid,uid].sort(),from:me.uid,status:'pending',names:{[me.uid]:myNames(),[uid]:{n:'',u:hint||''}},t:Date.now()})}
 const acceptFriend=f=>frRef(f.id).set({status:'accepted',names:{[ACCT.user.uid]:myNames()}},{merge:true});
 const dropFriend=id=>frRef(id).delete();
-function friendsHandler(s){fr=s.docs.map(d=>({id:d.id,...d.data()})).filter(f=>Array.isArray(f.users));drawFriends();drawFriendBtn();
+function friendsHandler(s){fr=s.docs.map(d=>({id:d.id,...d.data()})).filter(f=>Array.isArray(f.users));drawFriends();drawFriendBtn();drawFindBtn();
  const n=ACCT.user?fr.filter(f=>f.status=='pending'&&f.from!=ACCT.user.uid).length:0;
  document.querySelectorAll('.tab[data-tab=friends]').forEach(b=>b.classList.toggle('has',n>0));
  $('mFr').querySelector('.ti').classList.toggle('has',n>0)}
@@ -1275,7 +1284,41 @@ async function loadDisc(force){const a=$('dcList'),b=$('dcCards'),m=$('dcMsg');
   m.textContent=!da.docs.length&&!ca.docs.length?'Nothing public yet. Set a deck or card to Public and it shows up here.':''}
  catch(e){m.textContent='Couldn\'t load. The database rules may need updating (see the setup guide).'}}
 $('dcRef').onclick=()=>loadDisc(true);
-$('fpForm').onsubmit=e=>{e.preventDefault();$('fpMsg').textContent='';if(!goUser($('fpIn').value))$('fpMsg').textContent='Type a username first.'};
+/* compact search result with an icon-only friend button; tap the card for the full profile */
+let findWho=null;
+function iconFriendBtn(uid,hint){const b=el('button',null,'icobtn');b.type='button';
+ const bad=()=>toast('Something went wrong. Try again.');
+ const set=(ic,title,cls,fn)=>{b.className='icobtn'+(cls?' '+cls:'');b.innerHTML='<i class="fa-solid '+ic+'"></i>';b.title=title;b.setAttribute('aria-label',title);
+  b.onclick=e=>{e.stopPropagation();fn(e)};return b};
+ if(!ACCT.user)return set('fa-user-plus','Log in to add friends','p',()=>openAuth('in'));
+ const f=fr.find(x=>x.users.includes(uid)),st=friendState(uid);
+ if(st=='none')return set('fa-user-plus','Add friend','p',()=>addFriend(uid,hint).catch(bad));
+ if(st=='sent')return set('fa-user-clock','Request sent — tap to cancel','',()=>dropFriend(f.id).catch(bad));
+ if(st=='incoming')return set('fa-user-check','Accept friend request','p',()=>acceptFriend(f).catch(bad));
+ return set('fa-user-check','Friends — tap to remove','',()=>{
+  if(b.dataset.s){dropFriend(f.id).catch(bad);return}
+  b.dataset.s=1;b.title='Tap again to remove';const o=b.innerHTML;b.textContent='Tap again';
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.innerHTML=o;b.title='Friends — tap to remove'}},3000)})}
+function drawFindBtn(){const c=$('fpRes').firstElementChild;if(!c||!findWho)return;const old=c.querySelector('.icobtn');if(old)old.remove();c.append(iconFriendBtn(findWho.uid,findWho.hint))}
+async function showFind(name){
+ name=String(name||'').trim().toLowerCase().replace(/^@/,'');
+ const box=$('fpRes'),m=$('fpMsg');box.textContent='';findWho=null;m.textContent='';
+ if(!name){m.textContent='Type a username first.';return}
+ if(!FS){m.textContent=ACCT.mode=='firebase'?'Loading…':'Finding people works on the live website.';return}
+ m.textContent='Searching…';
+ try{const s=await FS.collection('usernames').doc(name).get();
+  if(!s.exists){m.textContent='No one has the username @'+name+'.';return}
+  const id=s.data().uid,p=await getProfile(id),open=!!p&&(p.public||(ACCT.user&&ACCT.user.uid==id));
+  const nm=open&&p.name?p.name:'@'+name;
+  const c=el('div',null,'fres');c.setAttribute('role','button');c.tabIndex=0;
+  const a=el('div',null,'av');avatar(a,open?p:{name:nm});
+  const info=el('div',null,'finfo'),b=el('b',nm);appendCreator(b,name);
+  const u=el('div','@'+name,'note');info.append(b,u);
+  findWho={uid:id,hint:name};c.append(a,info,iconFriendBtn(id,name));
+  const go=()=>goUser(name);c.onclick=go;c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}};
+  m.textContent='Tap their profile to see streak, public cards and decks.';box.append(c);
+ }catch(e){m.textContent='Couldn\'t search right now.'}}
+$('fpForm').onsubmit=e=>{e.preventDefault();showFind($('fpIn').value)};
 
 /* viewing other people's profiles and shared links */
 const pcache={};let curU=null,SH=null;
@@ -1327,6 +1370,7 @@ function drawFriendBtn(){const b=$('uFr');b.textContent='';if(!curU||$('user').h
  else{mk('Friends ✓');const r=mk('Remove','',()=>{});sure(r,'',()=>dropFriend(f.id).catch(bad))}}
 $('uShare').onclick=()=>copyText(baseUrl()+'#/u/'+encodeURIComponent(curU.hint),'Profile link copied');
 const goHome=()=>{clearHash();curU=null;SH=null;show('home');renderHome()};
+$('logoHome').onclick=goHome;
 $('uBack').onclick=$('sBack').onclick=goHome;
 const sMsg=m=>{$('sMsg').textContent=m;$('sBox').hidden=true};
 async function openShared(id){show('shared');SH=null;sMsg('Loading…');
