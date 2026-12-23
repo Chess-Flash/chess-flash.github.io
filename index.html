@@ -431,6 +431,13 @@ section:not([hidden]){animation:rise .3s backwards}
 <div class="err" id="dkErr" role="alert"></div>
 <div class="row"><button id="dkSave" class="p">Save deck</button><button id="dkDel" hidden>Delete deck</button></div></div>
 </div></div>
+<div id="ovOrder" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Order cards">
+<h3><span id="odTitle">Order cards</span><button data-close aria-label="Close">✕</button></h3>
+<p class="note" style="margin:0">Change the order your cards appear when you study this deck. Use the arrows, or drag cards on a computer.</p>
+<div id="odList" class="odlist"></div>
+<div class="err" id="odErr" role="alert"></div>
+<div class="row"><button id="odSave" class="p"><i class="fa-solid fa-check"></i> Save order</button><button id="odReset">Reset</button></div>
+</div></div>
 <div id="ovLog" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Update log">
 <h3><span>Update log</span><button data-close aria-label="Close">✕</button></h3><div id="logList"></div></div></div>
 <div id="ovMsg" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Messages">
@@ -504,6 +511,17 @@ header{max-width:1500px;padding-left:12px;padding-right:12px}
 .dkrow input{width:20px;height:20px;flex:none;accent-color:var(--acc);margin:0}
 .dkrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dkcards .note{padding:12px;margin:0}
+.odlist{max-height:46dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.odrow{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--card);border-radius:8px;touch-action:manipulation}
+.odrow:first-child{border-top:0}
+.odrow.over{outline:2px dashed var(--acc);outline-offset:-2px}
+.odrow.drag{opacity:.45}
+.odgrip{color:var(--mut);cursor:grab;flex:none;width:18px;text-align:center}
+.odnum{color:var(--mut);font-size:13px;font-weight:700;flex:none;min-width:20px;text-align:right}
+.odtxt{flex:1;min-width:0;font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odtxt b{font-weight:600}
+.odrow button{flex:none;width:34px;height:34px;padding:0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.odrow button:disabled{opacity:.3;cursor:default}
 .chip{display:inline-flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}
 .chip i{color:var(--acc)}
 .uhead{flex-direction:row;align-items:center;gap:18px;margin-top:12px;flex-wrap:wrap}
@@ -853,7 +871,7 @@ $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
 $('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[
-['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)','Put the Discover & Friends in a more convenient place, cause these two shall not be at the top.',"On phone, when you search someone, you see a BIG profile with their information. I want to change so that the profile info is smaller. Also change the ‘Add Friend’ to just an icon, for example a plus sign or a man or both. You choose. So with that out of the way, we need to add so that you can view their profile by tapping on their profile. Where it says the streak, public cards/decks and so on and so on.",'You can access home by tapping on the logo ‘ChessFlash’ top left.','Setup the firebase, so I can send my messages on the admin panel!']],
+['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)','Put the Discover & Friends in a more convenient place, cause these two shall not be at the top.',"On phone, when you search someone, you see a BIG profile with their information. I want to change so that the profile info is smaller. Also change the ‘Add Friend’ to just an icon, for example a plus sign or a man or both. You choose. So with that out of the way, we need to add so that you can view their profile by tapping on their profile. Where it says the streak, public cards/decks and so on and so on.",'You can access home by tapping on the logo ‘ChessFlash’ top left.','Setup the firebase, so I can send my messages on the admin panel!','Can you make an Order button, where you can change the order of the cards in the deck?']],
 ['Update 2','19 Dec 2026',['Bottom taskbar: Home, Notes, Create and Profile.','Notes: write, edit and delete notes, like Apple Notes. Search them, and tap the info icon to learn how it works.','Delete cards: swipe a card left or right, or turn on Select and tap the red button on its side. You can undo.','Sign up and log in with Google or any email, plus a Profile page with photo, display name, username, settings and sign out.','When you are signed in, your cards, streak and settings are saved to your account.','A warning when you are not signed in, with Sign in, Ok I understand and Don\'t ask again.','Settings: turn confetti on or off.','New Progress page (tap the flame at the top, or open it from Profile): streak, best streak, correct answers, accuracy and the last 7 days.','Decks: group your cards into playlists you can study.','Public, Unlisted or Private for every card and deck. Public shows everyone, Unlisted only people with the link, Private only you.','Public profiles with your streak, friends, decks and cards. Choose Public or Private in Profile, and copy your profile link.','Friends: send, accept, decline and remove friend requests.','Discover: browse public decks and cards, and find people by username.','Open shared links to study a deck or card, or save a copy to your own library.','Full-screen layout: a side menu and a side panel on computers, and less empty space on phones.']],
 ['Update 1','17-19 Dec 2026',['Question, chess board and interactive puzzle cards, with Create, Customize and example cards.','All cards in one list, a Select button and a big Study button.','Green check and red cross feedback, soft ding, confetti, more animations and a new logo.','Daily streak, Skip and Next buttons, and chessboard backgrounds.','Settings: sound, moving background pieces, background colors, and this update log.','Chess.com style moves (dots and rings), pieces that follow your finger, and touch dragging on phones.','The study screen fits on one phone screen.']]];
 function openOv(id){const o=$(id);o.hidden=false;(o.querySelector('.p')||o.querySelector('[data-close]')).focus()}
@@ -1165,7 +1183,8 @@ function deckTile(d){const cell=el('div',null,'cell own'),t=el('div',null,'tile'
  const h=el('div',null,'pickrow');h.append(document.createTextNode(cs.length+(cs.length==1?' card':' cards')));if(d.vis&&d.vis!='private')h.append(visBadge(d.vis));
  t.append(h,el('b',d.name));if(d.desc)t.append(el('div',d.desc,'dsc'));
  const r=el('div',null,'row'),s=el('button','Study');s.disabled=!cs.length;s.onclick=()=>startStudy(cs.slice());
- const e=el('button','Edit');e.onclick=()=>openDeck(d);r.append(s,e);
+ const o=el('button');o.innerHTML='<i class="fa-solid fa-sort"></i> Order';o.disabled=!cs.length;o.title='Change the order of cards in this deck';o.onclick=()=>openOrder(d);
+ const e=el('button','Edit');e.onclick=()=>openDeck(d);r.append(s,o,e);
  if(d.vis&&d.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-link"></i>';lk.title='Copy link';lk.setAttribute('aria-label','Copy link');lk.onclick=()=>copyText(linkFor('deck',d.id));r.append(lk)}
  t.append(r);addSwipeDel(cell,t,()=>delDeck(d.id));return cell}
 function renderDecks(){const m=$('dkList');m.textContent='';
@@ -1195,6 +1214,32 @@ $('dkSave').onclick=()=>{const name=$('dkName').value.trim(),desc=$('dkDesc').va
  const i=decks.findIndex(x=>x.id==d.id);if(i<0)decks.unshift(d);else decks[i]=d;
  dPersist(d);closeOv();setView('decks');renderDecks();schedPub();toast('Deck saved')};
 $('dkDel').onclick=()=>{const id=DK.id;closeOv();delDeck(id)};
+
+/* reorder cards inside a deck */
+let OD=null,odOrig='',odDrag=null;
+function openOrder(d){OD={id:d.id,ids:(d.ids||[]).slice()};odOrig=OD.ids.join('|');$('odTitle').textContent='Order — '+d.name;$('odErr').textContent='';drawOrder();openOv('ovOrder')}
+function odMove(i,j){if(j<0||j>=OD.ids.length)return;const [x]=OD.ids.splice(i,1);OD.ids.splice(j,0,x);drawOrder()}
+function drawOrder(){const l=$('odList');l.textContent='';
+ OD.ids=OD.ids.filter(i=>cards.some(c=>c.id==i));
+ if(!OD.ids.length){l.append(el('p','No cards in this deck.','note'));return}
+ OD.ids.forEach((id,i)=>{const c=cards.find(x=>x.id==id),r=el('div',null,'odrow');r.draggable=true;r.dataset.id=id;
+  const g=el('span',null,'odgrip');g.innerHTML='<i class="fa-solid fa-grip-vertical"></i>';
+  const t=el('div',null,'odtxt');t.append(el('b',KIND[c.type]+': '),document.createTextNode(c.q));
+  const up=el('button');up.innerHTML='<i class="fa-solid fa-arrow-up"></i>';up.title='Move up';up.setAttribute('aria-label','Move up');up.disabled=i==0;
+  const dn=el('button');dn.innerHTML='<i class="fa-solid fa-arrow-down"></i>';dn.title='Move down';dn.setAttribute('aria-label','Move down');dn.disabled=i==OD.ids.length-1;
+  up.onclick=()=>odMove(i,i-1);dn.onclick=()=>odMove(i,i+1);
+  r.append(g,el('span',String(i+1),'odnum'),t,up,dn);
+  r.addEventListener('dragstart',e=>{odDrag=r;r.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',id)}catch(_){}});
+  r.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';if(r!=odDrag)r.classList.add('over')});
+  r.addEventListener('dragleave',()=>r.classList.remove('over'));
+  r.addEventListener('drop',e=>{e.preventDefault();r.classList.remove('over');if(!odDrag||odDrag==r)return;
+   const from=OD.ids.indexOf(odDrag.dataset.id),to=OD.ids.indexOf(id);
+   if(from>=0&&to>=0){const [x]=OD.ids.splice(from,1);OD.ids.splice(to,0,x);drawOrder()}odDrag=null});
+  r.addEventListener('dragend',()=>{odDrag=null;l.querySelectorAll('.odrow').forEach(x=>x.classList.remove('drag','over'))});
+  l.append(r)})}
+$('odReset').onclick=()=>{if(!OD)return;OD.ids=odOrig.split('|').filter(Boolean);$('odErr').textContent='';drawOrder()};
+$('odSave').onclick=()=>{if(!OD)return;const d=decks.find(x=>x.id==OD.id);if(!d)return closeOv();
+ d.ids=OD.ids.slice();d.u=Date.now();dPersist(d);renderDecks();schedPub();closeOv();toast('Card order saved')};
 $('dkNew').onclick=()=>openDeck(null);
 
 /* home views */
