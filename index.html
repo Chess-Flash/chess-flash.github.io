@@ -1299,7 +1299,7 @@ function iconFriendBtn(uid,hint){const b=el('button',null,'icobtn');b.type='butt
   if(b.dataset.s){dropFriend(f.id).catch(bad);return}
   b.dataset.s=1;b.title='Tap again to remove';const o=b.innerHTML;b.textContent='Tap again';
   setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.innerHTML=o;b.title='Friends — tap to remove'}},3000)})}
-function drawFindBtn(){const c=$('fpRes').firstElementChild;if(!c||!findWho)return;const old=c.querySelector('.icobtn');if(old)old.remove();c.append(iconFriendBtn(findWho.uid,findWho.hint))}
+function drawFindBtn(){const c=$('fpRes').firstElementChild;if(!c||!findWho||(ACCT.user&&ACCT.user.uid==findWho.uid))return;const old=c.querySelector('.icobtn');if(old)old.remove();c.append(iconFriendBtn(findWho.uid,findWho.hint))}
 async function showFind(name){
  name=String(name||'').trim().toLowerCase().replace(/^@/,'');
  const box=$('fpRes'),m=$('fpMsg');box.textContent='';findWho=null;m.textContent='';
@@ -1314,7 +1314,7 @@ async function showFind(name){
   const a=el('div',null,'av');avatar(a,open?p:{name:nm});
   const info=el('div',null,'finfo'),b=el('b',nm);appendCreator(b,name);
   const u=el('div','@'+name,'note');info.append(b,u);
-  findWho={uid:id,hint:name};c.append(a,info,iconFriendBtn(id,name));
+  findWho={uid:id,hint:name};c.append(a,info,ACCT.user&&ACCT.user.uid==id?el('span','You','chip'):iconFriendBtn(id,name));
   const go=()=>goUser(name);c.onclick=go;c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}};
   m.textContent='Tap their profile to see streak, public cards and decks.';box.append(c);
  }catch(e){m.textContent='Couldn\'t search right now.'}}
