@@ -151,7 +151,7 @@ header{display:flex;align-items:center;gap:8px;max-width:1000px;margin:auto;padd
 main{max-width:1000px;margin:auto;padding:4px 16px 165px}
 </style>
 <header><button class="logo" id="logoHome" type="button" aria-label="ChessFlash home" title="Home"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="13" y="4" width="28" height="36" rx="7" fill="#b9cf98" transform="rotate(12 27 22)"/><g class="front"><rect x="6" y="6" width="30" height="38" rx="7" fill="#4f7d2d"/><path d="M24.500 11 12 28h8.500l-2.500 12L30.500 23H22z" fill="#ffe34d" stroke="#2f4d18" stroke-width="1.5" stroke-linejoin="round"/></g></svg><span>Chess<em>Flash</em></span></button>
-<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnAdmin" class="ib" aria-label="Admin panel" title="Admin panel" hidden><i class="fa-solid fa-hammer"></i></button><button id="btnMsg" class="ib" aria-label="Messages" title="Messages"><i class="fa-solid fa-bullhorn"></i><b class="dot" id="msgDot" hidden></b></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
+<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnAdmin" class="ib" aria-label="Admin panel" title="Admin panel" hidden><i class="fa-solid fa-hammer"></i></button><button id="btnMsg" class="ib" aria-label="Messages" title="Messages"><i class="fa-solid fa-bullhorn"></i><b class="dot" id="msgDot" hidden></b></button><button id="btnFb" class="ib" aria-label="Feedback" title="Feedback"><i class="fa-solid fa-comment-dots"></i></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
 <main>
 <style>
 .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
@@ -362,7 +362,7 @@ section:not([hidden]){animation:rise .3s backwards}
 <div class="row"><button id="pfView"><i class="fa-solid fa-eye"></i> View my profile</button><button id="pfLink"><i class="fa-solid fa-link"></i> Copy profile link</button></div>
 </div>
 <div class="pcard">
-<div class="row"><button id="pfAdmin" hidden><i class="fa-solid fa-hammer"></i> Admin panel</button><button id="pfFrBtn"><i class="fa-solid fa-user-group"></i> Friends</button><button id="pfProg"><i class="fa-solid fa-chart-simple"></i> Progress</button><button id="pfSet"><i class="fa-solid fa-gear"></i> Settings</button><button id="pfOut"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div>
+<div class="row"><button id="pfAdmin" hidden><i class="fa-solid fa-hammer"></i> Admin panel</button><button id="pfFb"><i class="fa-solid fa-comment-dots"></i> Feedback</button><button id="pfFrBtn"><i class="fa-solid fa-user-group"></i> Friends</button><button id="pfProg"><i class="fa-solid fa-chart-simple"></i> Progress</button><button id="pfSet"><i class="fa-solid fa-gear"></i> Settings</button><button id="pfOut"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div>
 <p class="note" id="pfNote" style="margin:0"></p>
 </div>
 </div>
@@ -433,10 +433,18 @@ section:not([hidden]){animation:rise .3s backwards}
 </div></div>
 <div id="ovOrder" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Order cards">
 <h3><span id="odTitle">Order cards</span><button data-close aria-label="Close">✕</button></h3>
-<p class="note" style="margin:0">Change the order your cards appear when you study this deck. Use the arrows, or drag cards on a computer.</p>
+<p class="note" style="margin:0">Drag a card up or down to change the order you study this deck. On a phone, grab the <i class="fa-solid fa-grip-vertical"></i> handle.</p>
 <div id="odList" class="odlist"></div>
 <div class="err" id="odErr" role="alert"></div>
 <div class="row"><button id="odSave" class="p"><i class="fa-solid fa-check"></i> Save order</button><button id="odReset">Reset</button></div>
+</div></div>
+<div id="ovFb" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Feedback">
+<h3><span><i class="fa-solid fa-comment-dots"></i> Feedback</span><button data-close aria-label="Close">✕</button></h3>
+<p class="note" style="margin-top:0">How is ChessFlash working for you? Tell me what you like and what you want more of.</p>
+<div><b>Your experience</b><div class="row" id="fbStars" style="margin-top:6px"></div></div>
+<label style="display:block;margin-top:12px"><b>What would you like more from the website?</b><textarea id="fbText" rows="4" maxlength="1000" placeholder="Ideas, bugs, anything at all…"></textarea></label>
+<div class="err" id="fbErr" role="alert"></div><div class="note" id="fbOk" role="status"></div>
+<div class="row" style="margin-top:10px"><button id="fbSend" class="p"><i class="fa-solid fa-paper-plane"></i> Send feedback</button></div>
 </div></div>
 <div id="ovLog" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Update log">
 <h3><span>Update log</span><button data-close aria-label="Close">✕</button></h3><div id="logList"></div></div></div>
@@ -447,8 +455,10 @@ section:not([hidden]){animation:rise .3s backwards}
 <p class="note" style="margin-top:0">Send a message to everyone. Only @kielgd can send messages.</p>
 <textarea id="adText" rows="3" maxlength="500" placeholder="Write a message to everyone…"></textarea>
 <div class="err" id="adErr" role="alert"></div><div class="note" id="adOk" role="status"></div>
-<div class="row" style="margin:10px 0 14px"><button id="adSend" class="p"><i class="fa-solid fa-paper-plane"></i> Send message</button></div>
-<b>Sent messages</b><div id="adList"></div></div></div>
+<div class="row" style="margin:10px 0 14px"><button id="adSend" class="p"><i class="fa-solid fa-paper-plane"></i> Send message</button><button id="adFbBtn"><i class="fa-solid fa-comment-dots"></i> Feedback</button><button id="adActBtn"><i class="fa-solid fa-user-clock"></i> Recent activity</button></div>
+<b>Sent messages</b><div id="adList"></div>
+<div id="adFbBox" hidden style="margin-top:14px"><b>User feedback</b><div id="adFbList"></div></div>
+<div id="adActBox" hidden style="margin-top:14px"><b>Recent activity</b><div id="adActSum" class="note"></div><div id="adActList"></div><div class="row" style="margin-top:8px"><button id="adActClear">Clear activity</button><button id="adActRef"><i class="fa-solid fa-rotate"></i> Refresh</button></div></div></div></div>
 <div id="ovNInfo" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="About Notes">
 <h3><span>About Notes</span><button data-close aria-label="Close">✕</button></h3>
 <ul class="infol">
@@ -511,17 +521,15 @@ header{max-width:1500px;padding-left:12px;padding-right:12px}
 .dkrow input{width:20px;height:20px;flex:none;accent-color:var(--acc);margin:0}
 .dkrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dkcards .note{padding:12px;margin:0}
-.odlist{max-height:46dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
-.odrow{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--card);border-radius:8px;touch-action:manipulation}
+.odlist{max-height:52dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.odrow{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--card);border-radius:8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;position:relative}
 .odrow:first-child{border-top:0}
 .odrow.over{outline:2px dashed var(--acc);outline-offset:-2px}
-.odrow.drag{opacity:.45}
-.odgrip{color:var(--mut);cursor:grab;flex:none;width:18px;text-align:center}
+.odrow.drag{z-index:3;cursor:grabbing;box-shadow:0 10px 26px #0004;border:1px solid var(--acc)}
+.odgrip{color:var(--mut);flex:none;width:26px;text-align:center;padding:8px 4px;margin:-8px -4px;touch-action:none;cursor:grab}
 .odnum{color:var(--mut);font-size:13px;font-weight:700;flex:none;min-width:20px;text-align:right}
 .odtxt{flex:1;min-width:0;font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .odtxt b{font-weight:600}
-.odrow button{flex:none;width:34px;height:34px;padding:0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px}
-.odrow button:disabled{opacity:.3;cursor:default}
 .chip{display:inline-flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}
 .chip i{color:var(--acc)}
 .uhead{flex-direction:row;align-items:center;gap:18px;margin-top:12px;flex-wrap:wrap}
@@ -563,8 +571,22 @@ body.studying .mnav{display:none}
 #rWeek{gap:4px}#rWeek .wd i{width:28px;height:28px;font-size:12px}
 @media(max-width:600px){
  .tile{padding:12px}.grid{gap:10px}
- .hero{margin:14px 0 22px}
+ .hero{margin:10px 0 16px;gap:10px}
+ h1{font-size:24px}
+ button.big{font-size:20px;padding:14px 26px}
+ #hSeg{margin:4px 0 10px}
+ #vCards .grid{margin:0 -10px;width:calc(100% + 20px);gap:8px}
+ #vCards .grid>.cell>.tile{border-radius:0;border-left:0;border-right:0;padding:15px 14px;min-height:148px;justify-content:space-between}
+ #vCards .grid .tile b{font-size:19px;line-height:1.3}
  .prof{margin:6px auto}.pcard{padding:14px}
+ body.studying header{display:none}
+ body.studying main{padding:0;height:100dvh}
+ body.studying #study{padding:0;height:100%}
+ body.studying #stSplit{gap:0}
+ body.studying #stBoardCol{padding:10px 10px 4px}
+ body.studying #stBoard{width:min(100%,40dvh)}
+ body.studying #stSplit .stage{border-radius:0;border:0;border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:10px}
+ body.studying #stSplit .stage .q{font-size:20px}
 }
 @media(min-width:900px){
  .tab.pc{display:flex}
@@ -722,8 +744,8 @@ function renderHome(){const m=$('all');m.textContent='';
  const fb=ACCT.mode=='firebase';
  $('saveNote').textContent=fb&&ACCT.user?'Your cards are saved to your account.':col?'Your cards are saved to your Claude account and are private to you.':'Your cards are only saved in this browser.'+(fb?' Sign in to keep them safe.':'');
  $('noteSign').hidden=!(fb&&!ACCT.user);renderDecks();schedPub()}
-async function persist(c){pending.add(c.id);savePending();localSave();if(col)try{await col.doc(c.id).set({json:JSON.stringify(c)});pending.delete(c.id);savePending()}catch(e){$('homeMsg').textContent='Couldn\'t sync to your account. The card is kept in this browser.'}}
-async function remove(id){cards=cards.filter(c=>c.id!=id);pending.delete(id);savePending();localSave();renderHome();if(col)try{await col.doc(id).delete()}catch(e){$('homeMsg').textContent='Couldn\'t delete from your account. Try again later.'}}
+async function persist(c){pending.add(c.id);savePending();localSave();schedPub();if(col)try{await col.doc(c.id).set({json:JSON.stringify(c)});pending.delete(c.id);savePending()}catch(e){$('homeMsg').textContent='Couldn\'t sync to your account. The card is kept in this browser.'}}
+async function remove(id){cards=cards.filter(c=>c.id!=id);pending.delete(id);savePending();localSave();renderHome();schedPub();if(col)try{await col.doc(id).delete()}catch(e){$('homeMsg').textContent='Couldn\'t delete from your account. Try again later.'}}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;
  if(t=='home'){show('home');renderHome()}else if(t=='create')show('pick');
  else if(t=='disc'){show('disc');loadDisc()}
@@ -871,6 +893,7 @@ $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
 $('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[
+['UPDATE 4','24 Dec 2026',['Reshape the flashcards UI for phone. Cause it’s not really covering the whole screen','You can access deleting, editing, change the order from the Discover tab (if you have a decks/cards there)','Instead of changing the order of the cards with arrows. Move the cards by dragging it','Add a feedback button, where the user can review their experience or what they want more from the website','On the admin panel. Add a button, where it shows me who just registered/visited/signed in to the website. Here’s a question for this. Should we keep both guest aka non-logged in users and logged in users or one of them.']],
 ['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)','Put the Discover & Friends in a more convenient place, cause these two shall not be at the top.',"On phone, when you search someone, you see a BIG profile with their information. I want to change so that the profile info is smaller. Also change the ‘Add Friend’ to just an icon, for example a plus sign or a man or both. You choose. So with that out of the way, we need to add so that you can view their profile by tapping on their profile. Where it says the streak, public cards/decks and so on and so on.",'You can access home by tapping on the logo ‘ChessFlash’ top left.','Setup the firebase, so I can send my messages on the admin panel!','Can you make an Order button, where you can change the order of the cards in the deck?']],
 ['Update 2','19 Dec 2026',['Bottom taskbar: Home, Notes, Create and Profile.','Notes: write, edit and delete notes, like Apple Notes. Search them, and tap the info icon to learn how it works.','Delete cards: swipe a card left or right, or turn on Select and tap the red button on its side. You can undo.','Sign up and log in with Google or any email, plus a Profile page with photo, display name, username, settings and sign out.','When you are signed in, your cards, streak and settings are saved to your account.','A warning when you are not signed in, with Sign in, Ok I understand and Don\'t ask again.','Settings: turn confetti on or off.','New Progress page (tap the flame at the top, or open it from Profile): streak, best streak, correct answers, accuracy and the last 7 days.','Decks: group your cards into playlists you can study.','Public, Unlisted or Private for every card and deck. Public shows everyone, Unlisted only people with the link, Private only you.','Public profiles with your streak, friends, decks and cards. Choose Public or Private in Profile, and copy your profile link.','Friends: send, accept, decline and remove friend requests.','Discover: browse public decks and cards, and find people by username.','Open shared links to study a deck or card, or save a copy to your own library.','Full-screen layout: a side menu and a side panel on computers, and less empty space on phones.']],
 ['Update 1','17-19 Dec 2026',['Question, chess board and interactive puzzle cards, with Create, Customize and example cards.','All cards in one list, a Select button and a big Study button.','Green check and red cross feedback, soft ding, confetti, more animations and a new logo.','Daily streak, Skip and Next buttons, and chessboard backgrounds.','Settings: sound, moving background pieces, background colors, and this update log.','Chess.com style moves (dots and rings), pieces that follow your finger, and touch dragging on phones.','The study screen fits on one phone screen.']]];
@@ -942,7 +965,7 @@ function markSeen(){if(msgs[0])try{localStorage.setItem(MSGSEEN,msgs[0].id)}catc
 function drawAdmin(){const ok=isCreator(ACCT.user);$('btnAdmin').hidden=!ok;$('pfAdmin').hidden=!ok;
  if(!ok)return;$('adList').textContent='';
  if(!msgs.length){$('adList').append(el('p','No messages sent yet.','note'));return}
- msgs.forEach(m=>{const d=el('div',null,'adrow');d.append(el('p',m.text),el('div',null,'note',new Date(m.t||Date.now()).toLocaleString()));
+ msgs.forEach(m=>{const d=el('div',null,'adrow');d.append(el('p',m.text),el('div',new Date(m.t||Date.now()).toLocaleString(),'note'));
   const r=el('div',null,'row'),x=el('button','Delete');x.onclick=()=>delMsg(m.id);r.append(x);d.append(r);$('adList').append(d)})}
 async function delMsg(id){try{await FS.collection('announcements').doc(id).delete();drawMsgs();drawAdmin()}catch(e){$('adErr').textContent='Couldn\'t delete. Check Firestore rules for the announcements collection.'}}
 $('btnMsg').onclick=()=>{drawMsgs();markSeen();openOv('ovMsg')};
@@ -957,6 +980,72 @@ $('adSend').onclick=async()=>{const t=$('adText').value.trim();$('adErr').textCo
   $('adText').value='';$('adOk').textContent='Message sent ✓';loadMsgs();drawAdmin()}
  catch(e){$('adErr').textContent='Couldn\'t send. Check Firestore rules for the announcements collection.'}
  $('adSend').disabled=false};
+
+/* feedback */
+let fbRating=0;
+function drawFbStars(){const b=$('fbStars');b.textContent='';
+ for(let i=1;i<=5;i++){const x=el('button');x.type='button';x.innerHTML='<i class="fa-'+(i<=fbRating?'solid':'regular')+' fa-star"></i>';x.title=i+' star'+(i>1?'s':'');x.setAttribute('aria-label',x.title);if(i<=fbRating)x.className='p';x.onclick=()=>{fbRating=i;drawFbStars()};b.append(x)}
+ if(fbRating){const c=el('button','Clear rating','linkbtn');c.type='button';c.onclick=()=>{fbRating=0;drawFbStars()};b.append(c)}}
+const openFb=()=>{$('fbErr').textContent='';$('fbOk').textContent='';$('fbText').value='';fbRating=0;drawFbStars();openOv('ovFb')};
+$('btnFb').onclick=$('pfFb').onclick=openFb;
+$('fbSend').onclick=async()=>{const t=$('fbText').value.trim();$('fbErr').textContent='';$('fbOk').textContent='';
+ if(!t)return $('fbErr').textContent='Tell me a bit first.';
+ if(!FS)return $('fbErr').textContent='Feedback works on the live website.';
+ $('fbSend').disabled=true;
+ try{const u=ACCT.user;await FS.collection('feedback').add({text:t.slice(0,1000),rating:fbRating||null,t:Date.now(),uid:u?u.uid:'guest',username:u?u.username||'':'',name:u?u.name||'':''});
+  $('fbText').value='';fbRating=0;drawFbStars();$('fbOk').textContent='Thanks! Your feedback was sent ✓'}
+ catch(e){$('fbErr').textContent='Couldn\'t send feedback right now. Try again later.'}
+ $('fbSend').disabled=false};
+
+/* recent activity for the admin panel */
+let unsubAct=null,unsubFbAdmin=null,actDocId='',actLoggedUser='',actLoggedName='';
+const ACTLBL={guest:'Guest visit',signup:'Registered',signin:'Signed in',visit:'Visited'};
+const timeAgo=t=>{const s=Math.max(0,Math.floor((Date.now()-(t||0))/1000));
+ if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return new Date(t||Date.now()).toLocaleString()};
+const sessId=()=>{try{let v=sessionStorage.getItem('cf.act.sid');if(!v){v=Math.random().toString(36).slice(2,8);sessionStorage.setItem('cf.act.sid',v)}return v}catch(e){return Math.random().toString(36).slice(2,8)}};
+function logAct(kind,u){if(!FS||ACCT.mode!='firebase')return Promise.resolve();
+ const d={kind,t:Date.now()};
+ if(kind=='guest')d.sid=sessId();
+ else if(u){d.uid=u.uid;d.username=u.username||'';d.name=u.name||''}
+ return FS.collection('activity').add(d).catch(()=>null)}
+function logGuestVisit(){if(!FS||ACCT.mode!='firebase')return;
+ try{if(sessionStorage.getItem('cf.act.guest'))return;sessionStorage.setItem('cf.act.guest','1')}catch(e){}
+ logAct('guest')}
+function logUserAct(u){if(!FS||!u||ACCT.mode!='firebase')return;
+ let isNew=false,first=false;
+ try{isNew=sessionStorage.getItem('cf.act.new')=='1';sessionStorage.removeItem('cf.act.new');
+  first=!sessionStorage.getItem('cf.act.auth');sessionStorage.setItem('cf.act.auth',u.uid)}catch(e){first=true}
+ if(!first&&!isNew){const k='cf.act.v.'+u.uid;let last=0;
+  try{last=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,String(Date.now()))}catch(e){}
+  if(Date.now()-last<18e5)return;
+  logAct('visit',u).then(r=>{if(r)actDocId=r.id});return}
+ logAct(isNew?'signup':'signin',u).then(r=>{if(r){actDocId=r.id;actLoggedUser=u.uid;actLoggedName=u.username||''}})}
+function drawAct(rows){const l=$('adActList'),sum=$('adActSum');l.textContent='';
+ const day=Date.now()-864e5,c=rows.filter(r=>(r.t||0)>day),n=k=>c.filter(r=>r.kind==k).length;
+ sum.textContent='Last 24 hours: '+n('signup')+' registered · '+n('signin')+' signed in · '+n('visit')+' visits · '+n('guest')+' guest visits';
+ if(!rows.length){l.append(el('p','No activity yet.','note'));return}
+ rows.forEach(a=>{const d=el('div',null,'adrow'),b=el('b');
+  if(a.kind=='guest')b.textContent='Guest visit'+(a.sid?' · #'+a.sid:'');
+  else{b.textContent=(a.name||(a.username?'@'+a.username:'Chess player'))+(a.username?' (@'+a.username+')':'');
+   if(a.username){b.style.cursor='pointer';b.onclick=()=>{closeOv();goUser(a.username)}}}
+  d.append(b,el('div',(ACTLBL[a.kind]||a.kind)+' · '+timeAgo(a.t),'note'));l.append(d)})}
+function loadAct(){if(!FS||!isCreator(ACCT.user))return;
+ if(unsubAct)unsubAct();
+ unsubAct=FS.collection('activity').orderBy('t','desc').limit(80).onSnapshot(s=>drawAct(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{$('adActList').textContent='Couldn\'t load activity. Check Firestore rules for the activity collection.'})}
+function drawFbAdmin(rows){const l=$('adFbList');l.textContent='';
+ if(!rows.length){l.append(el('p','No feedback yet.','note'));return}
+ rows.forEach(x=>{const d=el('div',null,'adrow'),b=el('div',null,'note');
+  b.textContent=(x.name||(x.username?'@'+x.username:'Guest'))+(x.username?' (@'+x.username+')':'')+(x.uid=='guest'?' (guest)':'')+' · '+timeAgo(x.t)+(x.rating?' · '+x.rating+'/5 ★':'');
+  const del=el('button','Delete');del.onclick=()=>sure(del,'',()=>FS.collection('feedback').doc(x.id).delete().catch(()=>{}));
+  d.append(b,el('p',x.text),del);l.append(d)})}
+function loadFbAdmin(){if(!FS||!isCreator(ACCT.user))return;
+ if(unsubFbAdmin)unsubFbAdmin();
+ unsubFbAdmin=FS.collection('feedback').orderBy('t','desc').limit(60).onSnapshot(s=>drawFbAdmin(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{$('adFbList').textContent='Couldn\'t load feedback. Check Firestore rules for the feedback collection.'})}
+$('adFbBtn').onclick=()=>{$('adFbBox').hidden=false;$('adActBox').hidden=true;loadFbAdmin()};
+$('adActBtn').onclick=()=>{$('adActBox').hidden=false;$('adFbBox').hidden=true;loadAct()};
+$('adActRef').onclick=loadAct;
+$('adActClear').onclick=()=>sure($('adActClear'),'',()=>{if(!FS||!isCreator(ACCT.user))return;
+ FS.collection('activity').get().then(s=>{const b=FS.batch();s.docs.forEach(d=>b.delete(d.ref));return b.commit()}).catch(()=>{})});
 const OWN='chessflash.owner';
 const getOwner=()=>{try{return localStorage.getItem(OWN)||''}catch(e){return ''}};
 const setOwner=v=>{try{v?localStorage.setItem(OWN,v):localStorage.removeItem(OWN)}catch(e){}};
@@ -982,8 +1071,8 @@ async function startAuth(){
   catch(e){ACCT.mode='none';ACCT.fail=true;ACCT.ready=true;drawAcct();renderHome();route()}}
  else if(window.claude?.use){ACCT.mode='preview';try{ACCT.user=JSON.parse(localStorage.getItem('chessflash.demo'))}catch(e){}ACCT.ready=true;drawAcct();route()}
  else{ACCT.ready=true;drawAcct();route()}}
-function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&unsubN();unsubD&&unsubD();unsubF&&unsubF();unsubU=unsubC=unsubN=unsubD=unsubF=null;cLoaded=dLoaded=false;pubCache=null;profSig='';profReady=false;fr=[];
- if(!u){ACCT.user=null;unsubM&&unsubM();unsubM=null;msgs=[];drawMsgs();drawAdmin();if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;dcol=null;document.querySelector('.tab[data-tab=profile]').classList.remove('has');drawAcct();renderHome();maybeWarn();return}
+function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&unsubN();unsubD&&unsubD();unsubF&&unsubF();unsubAct&&unsubAct();unsubFbAdmin&&unsubFbAdmin();unsubU=unsubC=unsubN=unsubD=unsubF=unsubAct=unsubFbAdmin=null;actDocId='';actLoggedUser='';actLoggedName='';cLoaded=dLoaded=false;pubCache=null;profSig='';profReady=false;fr=[];
+ if(!u){ACCT.user=null;unsubM&&unsubM();unsubM=null;msgs=[];drawMsgs();drawAdmin();if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;dcol=null;document.querySelector('.tab[data-tab=profile]').classList.remove('has');drawAcct();renderHome();maybeWarn();logGuestVisit();return}
  const own=getOwner();anon=!own;if(own&&own!=u.uid)wipeLocal();setOwner(u.uid);
  ACCT.user={uid:u.uid,email:u.email||'',name:u.displayName||'',username:'',photo:'',gphoto:u.photoURL||'',desc:''};uFirst=true;
  const uref=FS.collection('users').doc(u.uid);
@@ -996,8 +1085,9 @@ function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&u
 function onUserDoc(s){if(s.metadata&&s.metadata.hasPendingWrites)return;const u=ACCT.user;if(!u)return;const d=(s.exists?s.data():null)||{};
  if(d.displayName!=null)u.name=d.displayName;u.username=d.username||'';u.photo=d.photo||'';u.ppub=!!d.profilePublic;u.desc=d.description||'';
  if(uFirst){uFirst=false;if(d.stats)ST=anon?mergeStats(d.stats,ST):normStats(d.stats);if(d.settings)SET={...SET0,...d.settings};
-  try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}saveSet(false);pushUser({stats:ST,settings:SET})}
+  try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}saveSet(false);pushUser({stats:ST,settings:SET});logUserAct(u)}
  else{if(d.stats){ST=normStats(d.stats);try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}}if(d.settings){SET={...SET0,...d.settings};saveSet(false)}}
+ if(u.username&&actDocId&&actLoggedUser==u.uid&&actLoggedName!=u.username){actLoggedName=u.username;FS.collection('activity').doc(actDocId).update({username:u.username,name:u.name}).catch(()=>{})}
  profReady=true;schedProf();schedPub();drawStreak();drawAcct();if(!$('progress').hidden)drawProgress()}
 function afterSignIn(){const go=goProfile;closeOv();if(go||!$('profile').hidden)openProfile()}
 function maybeWarn(){if(ACCT.mode!='firebase'||!ACCT.ready||ACCT.user)return;let no='',ses='';try{no=localStorage.getItem('chessflash.noask');ses=sessionStorage.getItem('cf.warned')}catch(e){}if(no||ses)return;
@@ -1023,14 +1113,15 @@ $('auForm').onsubmit=async e=>{e.preventDefault();auErr('');
  const email=$('auEmail').value.trim(),pw=$('auPass').value,name=$('auName').value.trim();
  if(!email||!pw)return auErr('Enter your email and password.');
  $('auGo').disabled=true;
- try{if(authTab=='up'){const c=await FA.createUserWithEmailAndPassword(email,pw);
+ try{if(authTab=='up'){try{sessionStorage.setItem('cf.act.new','1')}catch(x){}const c=await FA.createUserWithEmailAndPassword(email,pw);
     if(name){try{await c.user.updateProfile({displayName:name})}catch(x){}try{await FS.collection('users').doc(c.user.uid).set({displayName:name},{merge:true})}catch(x){}}}
   else await FA.signInWithEmailAndPassword(email,pw);
   $('auPass').value=''}
  catch(x){auErr(AUTHERR[x.code]||'Something went wrong. Try again.')}
  $('auGo').disabled=false};
 $('auGoogle').onclick=async()=>{auErr('');
- try{await FA.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ try{const r=await FA.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  if(r&&r.additionalUserInfo&&r.additionalUserInfo.isNewUser)try{sessionStorage.setItem('cf.act.new','1')}catch(x){}}
  catch(x){if(x.code=='auth/popup-blocked'||x.code=='auth/operation-not-supported-in-this-environment'){try{await FA.signInWithRedirect(new firebase.auth.GoogleAuthProvider())}catch(y){auErr(AUTHERR[y.code]||'Google sign-in failed. Try again.')}}
   else if(x.code!='auth/popup-closed-by-user'&&x.code!='auth/cancelled-popup-request')auErr(AUTHERR[x.code]||'Google sign-in failed. Try again.')}};
 $('auForgot').onclick=async()=>{const email=$('auEmail').value.trim();if(!email)return auErr('Type your email above first.');
@@ -1215,31 +1306,46 @@ $('dkSave').onclick=()=>{const name=$('dkName').value.trim(),desc=$('dkDesc').va
  dPersist(d);closeOv();setView('decks');renderDecks();schedPub();toast('Deck saved')};
 $('dkDel').onclick=()=>{const id=DK.id;closeOv();delDeck(id)};
 
-/* reorder cards inside a deck */
-let OD=null,odOrig='',odDrag=null;
+/* drag to reorder cards inside a deck (touch + mouse) */
+let OD=null,odOrig='';
 function openOrder(d){OD={id:d.id,ids:(d.ids||[]).slice()};odOrig=OD.ids.join('|');$('odTitle').textContent='Order — '+d.name;$('odErr').textContent='';drawOrder();openOv('ovOrder')}
-function odMove(i,j){if(j<0||j>=OD.ids.length)return;const [x]=OD.ids.splice(i,1);OD.ids.splice(j,0,x);drawOrder()}
 function drawOrder(){const l=$('odList');l.textContent='';
  OD.ids=OD.ids.filter(i=>cards.some(c=>c.id==i));
  if(!OD.ids.length){l.append(el('p','No cards in this deck.','note'));return}
- OD.ids.forEach((id,i)=>{const c=cards.find(x=>x.id==id),r=el('div',null,'odrow');r.draggable=true;r.dataset.id=id;
+ OD.ids.forEach((id,i)=>{const c=cards.find(x=>x.id==id),r=el('div',null,'odrow');r.dataset.id=id;
   const g=el('span',null,'odgrip');g.innerHTML='<i class="fa-solid fa-grip-vertical"></i>';
   const t=el('div',null,'odtxt');t.append(el('b',KIND[c.type]+': '),document.createTextNode(c.q));
-  const up=el('button');up.innerHTML='<i class="fa-solid fa-arrow-up"></i>';up.title='Move up';up.setAttribute('aria-label','Move up');up.disabled=i==0;
-  const dn=el('button');dn.innerHTML='<i class="fa-solid fa-arrow-down"></i>';dn.title='Move down';dn.setAttribute('aria-label','Move down');dn.disabled=i==OD.ids.length-1;
-  up.onclick=()=>odMove(i,i-1);dn.onclick=()=>odMove(i,i+1);
-  r.append(g,el('span',String(i+1),'odnum'),t,up,dn);
-  r.addEventListener('dragstart',e=>{odDrag=r;r.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',id)}catch(_){}});
-  r.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';if(r!=odDrag)r.classList.add('over')});
-  r.addEventListener('dragleave',()=>r.classList.remove('over'));
-  r.addEventListener('drop',e=>{e.preventDefault();r.classList.remove('over');if(!odDrag||odDrag==r)return;
-   const from=OD.ids.indexOf(odDrag.dataset.id),to=OD.ids.indexOf(id);
-   if(from>=0&&to>=0){const [x]=OD.ids.splice(from,1);OD.ids.splice(to,0,x);drawOrder()}odDrag=null});
-  r.addEventListener('dragend',()=>{odDrag=null;l.querySelectorAll('.odrow').forEach(x=>x.classList.remove('drag','over'))});
+  r.append(g,el('span',String(i+1),'odnum'),t);
+  r.addEventListener('pointerdown',e=>{
+   if(e.button!=null&&e.button!==0)return;
+   if(e.pointerType!='mouse'&&!e.target.closest('.odgrip'))return;
+   startOdDrag(e,r,l)});
   l.append(r)})}
+function startOdDrag(e,r,l){
+ e.preventDefault();const rows=[...l.querySelectorAll('.odrow')],from=rows.indexOf(r);
+ if(from<0)return;
+ const box=r.getBoundingClientRect(),h=box.height,origTop=box.top,startY=e.clientY,others=rows.filter(x=>x!=r);
+ const centers=()=>others.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});
+ let to=from;
+ try{r.setPointerCapture(e.pointerId)}catch(_){}
+ r.classList.add('drag');
+ const move=ev=>{
+  const dy=ev.clientY-startY,cy=origTop+h/2+dy;
+  r.style.transform='translateY('+dy+'px)';
+  to=centers().filter(c=>cy>c).length;
+  others.forEach(x=>x.classList.remove('over'));
+  if(to!=from&&others[Math.min(to,others.length-1)])others[Math.min(to,others.length-1)].classList.add('over');
+ };
+ const end=()=>{
+  r.removeEventListener('pointermove',move);r.removeEventListener('pointerup',end);r.removeEventListener('pointercancel',end);
+  r.style.transform='';rows.forEach(x=>x.classList.remove('drag','over'));
+  if(to!=from&&from>=0&&to>=0&&to<OD.ids.length){const [x]=OD.ids.splice(from,1);OD.ids.splice(to,0,x);drawOrder()}
+ };
+ r.addEventListener('pointermove',move);r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);
+}
 $('odReset').onclick=()=>{if(!OD)return;OD.ids=odOrig.split('|').filter(Boolean);$('odErr').textContent='';drawOrder()};
 $('odSave').onclick=()=>{if(!OD)return;const d=decks.find(x=>x.id==OD.id);if(!d)return closeOv();
- d.ids=OD.ids.slice();d.u=Date.now();dPersist(d);renderDecks();schedPub();closeOv();toast('Card order saved')};
+ d.ids=OD.ids.slice();d.u=Date.now();dPersist(d);renderDecks();schedPub();refreshDiscSoon();closeOv();toast('Card order saved')};
 $('dkNew').onclick=()=>openDeck(null);
 
 /* home views */
@@ -1309,6 +1415,7 @@ function drawFriends(){const box=$('pfFr');box.textContent='';const me=ACCT.user
  if(!fr.length)box.append(el('p','No friends yet. Find someone by username, open their profile and tap Add friend.','note'))}
 /* discover */
 let discT=0;
+function refreshDiscSoon(){schedPub();setTimeout(()=>{if(!$('disc').hidden)loadDisc(true)},1400)}
 function pubTile(r){const cell=el('div',null,'cell'),t=el('div',null,'tile'),isD=r.kind=='deck';let pl=null;try{pl=JSON.parse(r.json)}catch(e){}
  const h=el('div',null,'pickrow');h.append(document.createTextNode(isD?(r.count||0)+(r.count==1?' card':' cards'):(pl&&KIND[pl.type])||'Card'));
  t.append(h,el('b',r.title||'Untitled'));if(isD&&pl&&pl.desc)t.append(el('div',pl.desc,'dsc'));
@@ -1316,7 +1423,17 @@ function pubTile(r){const cell=el('div',null,'cell'),t=el('div',null,'tile'),isD
  const row=el('div',null,'row'),o=el('button','Open','p'),s=el('button','Study');
  o.onclick=()=>{location.hash='#/'+r.kind[0]+'/'+r.id};
  s.onclick=()=>{const l=isD?((pl&&pl.cards)||[]).filter(valid):pl&&valid(pl)?[pl]:[];if(l.length)startStudy(l)};
- row.append(o,s);t.append(row);cell.append(t);return cell}
+ row.append(o,s);
+ const mine=ACCT.user&&ACCT.mode=='firebase'&&r.owner==ACCT.user.uid;
+ const prefix=ACCT.user&&ACCT.user.uid+'_'+r.kind[0]+'_';
+ const own=mine&&prefix&&String(r.id||'').startsWith(prefix)?(isD?decks.find(d=>d.id==r.id.slice(prefix.length)):cards.find(c=>c.id==r.id.slice(prefix.length))):null;
+ if(own){
+  const ib=(ic,title,fn,cls)=>{const b=el('button',null,cls||'');b.innerHTML='<i class="fa-solid '+ic+'"></i>';b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;row.append(b)};
+  if(isD)ib('fa-sort','Change card order',()=>openOrder(own));
+  ib('fa-pen','Edit',()=>isD?openDeck(own):openEditor(own.type,own,true));
+  ib('fa-trash','Delete',()=>{sure(row.lastElementChild,'',()=>{isD?delDeck(own.id):delCard(own.id);refreshDiscSoon()})});
+ }
+ t.append(row);cell.append(t);return cell}
 async function loadDisc(force){const a=$('dcList'),b=$('dcCards'),m=$('dcMsg');
  if(!FS){m.textContent=ACCT.mode=='firebase'?'Loading…':'Discover works on the live website.';return}
  if(!force&&Date.now()-discT<30000&&a.children.length+b.children.length)return;
