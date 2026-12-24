@@ -39,7 +39,7 @@ body.studying main{padding:0 10px;height:calc(100dvh - 66px)}
 #study:not([hidden]){display:flex;flex-direction:column;height:100%;padding-bottom:10px}
 #stSplit{flex:1;min-height:0;margin:0;gap:8px;display:flex;flex-direction:column;align-items:stretch}
 #stBoardCol{flex:none;display:flex;justify-content:center}
-#stBoard{width:min(100%,39dvh)}
+#stBoard{width:min(100%,50dvh)}
 #stBody{display:grid!important;grid-template-columns:1fr 1fr}
 #stBody>.row{grid-column:1/-1}
 #stBody .choice{padding:8px 8px;font-size:13px}
@@ -456,9 +456,19 @@ section:not([hidden]){animation:rise .3s backwards}
 <textarea id="adText" rows="3" maxlength="500" placeholder="Write a message to everyone…"></textarea>
 <div class="err" id="adErr" role="alert"></div><div class="note" id="adOk" role="status"></div>
 <div class="row" style="margin:10px 0 14px"><button id="adSend" class="p"><i class="fa-solid fa-paper-plane"></i> Send message</button><button id="adFbBtn"><i class="fa-solid fa-comment-dots"></i> Feedback</button><button id="adActBtn"><i class="fa-solid fa-user-clock"></i> Recent activity</button></div>
-<b>Sent messages</b><div id="adList"></div>
-<div id="adFbBox" hidden style="margin-top:14px"><b>User feedback</b><div id="adFbList"></div></div>
-<div id="adActBox" hidden style="margin-top:14px"><b>Recent activity</b><div id="adActSum" class="note"></div><div id="adActList"></div><div class="row" style="margin-top:8px"><button id="adActClear">Clear activity</button><button id="adActRef"><i class="fa-solid fa-rotate"></i> Refresh</button></div></div></div></div>
+<b>Sent messages</b><div id="adList"></div></div></div>
+<div id="ovAdFb" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="User feedback">
+<h3><span><i class="fa-solid fa-comment-dots creator"></i> User feedback</span><button data-close aria-label="Close">✕</button></h3>
+<p class="note" style="margin-top:0">Messages sent through the Feedback button. Only @kielgd can see these.</p>
+<div id="adFbList"></div>
+<div class="row" style="margin-top:10px"><button id="adFbRef"><i class="fa-solid fa-rotate"></i> Refresh</button><button id="adFbBack"><i class="fa-solid fa-chevron-left"></i> Admin panel</button></div>
+</div></div>
+<div id="ovAdAct" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Recent activity">
+<h3><span><i class="fa-solid fa-user-clock creator"></i> Recent activity</span><button data-close aria-label="Close">✕</button></h3>
+<p class="note" style="margin-top:0">New account = someone just registered. Signed in = an existing account logged in. Visited = a returning member. Guest visit = not signed in (once per browser session).</p>
+<div id="adActSum" class="note"></div><div id="adActList"></div>
+<div class="row" style="margin-top:10px"><button id="adActClear">Clear activity</button><button id="adActRef"><i class="fa-solid fa-rotate"></i> Refresh</button><button id="adActBack"><i class="fa-solid fa-chevron-left"></i> Admin panel</button></div>
+</div></div>
 <div id="ovNInfo" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="About Notes">
 <h3><span>About Notes</span><button data-close aria-label="Close">✕</button></h3>
 <ul class="infol">
@@ -575,18 +585,19 @@ body.studying .mnav{display:none}
  h1{font-size:24px}
  button.big{font-size:20px;padding:14px 26px}
  #hSeg{margin:4px 0 10px}
- #vCards .grid{margin:0 -10px;width:calc(100% + 20px);gap:8px}
- #vCards .grid>.cell>.tile{border-radius:0;border-left:0;border-right:0;padding:15px 14px;min-height:148px;justify-content:space-between}
- #vCards .grid .tile b{font-size:19px;line-height:1.3}
+ #vCards .grid{margin:0 -10px;width:calc(100% + 20px);gap:6px}
+ #vCards .grid>.cell>.tile{border-radius:0;border-left:0;border-right:0;padding:9px 12px;min-height:0;gap:5px}
+ #vCards .grid .tile b{font-size:15px;line-height:1.25}
+ #vCards .grid .tile .row button{padding:6px 12px;font-size:13px}
  .prof{margin:6px auto}.pcard{padding:14px}
  body.studying header{display:none}
  body.studying main{padding:0;height:100dvh}
  body.studying #study{padding:0;height:100%}
  body.studying #stSplit{gap:0}
- body.studying #stBoardCol{padding:10px 10px 4px}
- body.studying #stBoard{width:min(100%,40dvh)}
- body.studying #stSplit .stage{border-radius:0;border:0;border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:10px}
- body.studying #stSplit .stage .q{font-size:20px}
+ body.studying #stBoardCol{padding:6px}
+ body.studying #stBoard{width:100%;max-width:min(100%,56dvh)}
+ body.studying #stSplit .stage{border-radius:0;border:0;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));gap:7px}
+ body.studying #stSplit .stage .q{font-size:17px}
 }
 @media(min-width:900px){
  .tab.pc{display:flex}
@@ -893,6 +904,7 @@ $('tgSound').onclick=()=>{SET.sound=!SET.sound;saveSet();ding()};
 $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
 $('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[
+['UPDATE 4 STILL','24 Dec 2026',['Make so that in the admin panel, the feedback and recent activity is separated from the admin panel. The only way to access it is through the buttons on the admin panel.','Last update UI was a bit buggy, so fix that. Also make the board bigger because the board is tiny whenever I do an interactive puzzle or chessboard. Also the cards on home for phone where a bit to big so make the cards smaller!','In the admin panel what does register even do? Is it the same as signed in?']],
 ['UPDATE 4','24 Dec 2026',['Reshape the flashcards UI for phone. Cause it’s not really covering the whole screen','You can access deleting, editing, change the order from the Discover tab (if you have a decks/cards there)','Instead of changing the order of the cards with arrows. Move the cards by dragging it','Add a feedback button, where the user can review their experience or what they want more from the website','On the admin panel. Add a button, where it shows me who just registered/visited/signed in to the website. Here’s a question for this. Should we keep both guest aka non-logged in users and logged in users or one of them.']],
 ['UPDATE 3','22 Dec 2026',['Can delete example cards','Separate Discover & find friends and put them separately on the taskbar (PC only)','For the mobile version. I don’t know try putting these two somewhere fitting. It’s up to you if you want it to be together or separately.','In update 2, on public decks you couldn’t add more or remove cards from the deck. So add that','You can add a description on your profile and your decks','I have an admin panel where I can send messages!','I have a hammer beside me so everyone knows that I\'m the creator! (@kielgd)','Put the Discover & Friends in a more convenient place, cause these two shall not be at the top.',"On phone, when you search someone, you see a BIG profile with their information. I want to change so that the profile info is smaller. Also change the ‘Add Friend’ to just an icon, for example a plus sign or a man or both. You choose. So with that out of the way, we need to add so that you can view their profile by tapping on their profile. Where it says the streak, public cards/decks and so on and so on.",'You can access home by tapping on the logo ‘ChessFlash’ top left.','Setup the firebase, so I can send my messages on the admin panel!','Can you make an Order button, where you can change the order of the cards in the deck?']],
 ['Update 2','19 Dec 2026',['Bottom taskbar: Home, Notes, Create and Profile.','Notes: write, edit and delete notes, like Apple Notes. Search them, and tap the info icon to learn how it works.','Delete cards: swipe a card left or right, or turn on Select and tap the red button on its side. You can undo.','Sign up and log in with Google or any email, plus a Profile page with photo, display name, username, settings and sign out.','When you are signed in, your cards, streak and settings are saved to your account.','A warning when you are not signed in, with Sign in, Ok I understand and Don\'t ask again.','Settings: turn confetti on or off.','New Progress page (tap the flame at the top, or open it from Profile): streak, best streak, correct answers, accuracy and the last 7 days.','Decks: group your cards into playlists you can study.','Public, Unlisted or Private for every card and deck. Public shows everyone, Unlisted only people with the link, Private only you.','Public profiles with your streak, friends, decks and cards. Choose Public or Private in Profile, and copy your profile link.','Friends: send, accept, decline and remove friend requests.','Discover: browse public decks and cards, and find people by username.','Open shared links to study a deck or card, or save a copy to your own library.','Full-screen layout: a side menu and a side panel on computers, and less empty space on phones.']],
@@ -999,7 +1011,7 @@ $('fbSend').onclick=async()=>{const t=$('fbText').value.trim();$('fbErr').textCo
 
 /* recent activity for the admin panel */
 let unsubAct=null,unsubFbAdmin=null,actDocId='',actLoggedUser='',actLoggedName='';
-const ACTLBL={guest:'Guest visit',signup:'Registered',signin:'Signed in',visit:'Visited'};
+const ACTLBL={guest:'Guest visit',signup:'New account (registered)',signin:'Signed in',visit:'Visited'};
 const timeAgo=t=>{const s=Math.max(0,Math.floor((Date.now()-(t||0))/1000));
  if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return new Date(t||Date.now()).toLocaleString()};
 const sessId=()=>{try{let v=sessionStorage.getItem('cf.act.sid');if(!v){v=Math.random().toString(36).slice(2,8);sessionStorage.setItem('cf.act.sid',v)}return v}catch(e){return Math.random().toString(36).slice(2,8)}};
@@ -1022,7 +1034,7 @@ function logUserAct(u){if(!FS||!u||ACCT.mode!='firebase')return;
  logAct(isNew?'signup':'signin',u).then(r=>{if(r){actDocId=r.id;actLoggedUser=u.uid;actLoggedName=u.username||''}})}
 function drawAct(rows){const l=$('adActList'),sum=$('adActSum');l.textContent='';
  const day=Date.now()-864e5,c=rows.filter(r=>(r.t||0)>day),n=k=>c.filter(r=>r.kind==k).length;
- sum.textContent='Last 24 hours: '+n('signup')+' registered · '+n('signin')+' signed in · '+n('visit')+' visits · '+n('guest')+' guest visits';
+ sum.textContent='Last 24 hours: '+n('signup')+' new accounts · '+n('signin')+' signed in · '+n('visit')+' visits · '+n('guest')+' guest visits';
  if(!rows.length){l.append(el('p','No activity yet.','note'));return}
  rows.forEach(a=>{const d=el('div',null,'adrow'),b=el('b');
   if(a.kind=='guest')b.textContent='Guest visit'+(a.sid?' · #'+a.sid:'');
@@ -1041,8 +1053,11 @@ function drawFbAdmin(rows){const l=$('adFbList');l.textContent='';
 function loadFbAdmin(){if(!FS||!isCreator(ACCT.user))return;
  if(unsubFbAdmin)unsubFbAdmin();
  unsubFbAdmin=FS.collection('feedback').orderBy('t','desc').limit(60).onSnapshot(s=>drawFbAdmin(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{$('adFbList').textContent='Couldn\'t load feedback. Check Firestore rules for the feedback collection.'})}
-$('adFbBtn').onclick=()=>{$('adFbBox').hidden=false;$('adActBox').hidden=true;loadFbAdmin()};
-$('adActBtn').onclick=()=>{$('adActBox').hidden=false;$('adFbBox').hidden=true;loadAct()};
+const backAdmin=()=>{closeOv();$('adErr').textContent='';$('adOk').textContent='';drawAdmin();openOv('ovAdmin')};
+$('adFbBtn').onclick=()=>{closeOv();openOv('ovAdFb');loadFbAdmin()};
+$('adActBtn').onclick=()=>{closeOv();openOv('ovAdAct');loadAct()};
+$('adFbBack').onclick=$('adActBack').onclick=backAdmin;
+$('adFbRef').onclick=loadFbAdmin;
 $('adActRef').onclick=loadAct;
 $('adActClear').onclick=()=>sure($('adActClear'),'',()=>{if(!FS||!isCreator(ACCT.user))return;
  FS.collection('activity').get().then(s=>{const b=FS.batch();s.docs.forEach(d=>b.delete(d.ref));return b.commit()}).catch(()=>{})});
