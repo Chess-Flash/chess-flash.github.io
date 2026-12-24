@@ -1034,7 +1034,8 @@ function logUserAct(u){if(!FS||!u||ACCT.mode!='firebase')return;
  logAct(isNew?'signup':'signin',u).then(r=>{if(r){actDocId=r.id;actLoggedUser=u.uid;actLoggedName=u.username||''}})}
 function drawAct(rows){const l=$('adActList'),sum=$('adActSum');l.textContent='';
  const day=Date.now()-864e5,c=rows.filter(r=>(r.t||0)>day),n=k=>c.filter(r=>r.kind==k).length;
- sum.textContent='Last 24 hours: '+n('signup')+' new accounts · '+n('signin')+' signed in · '+n('visit')+' visits · '+n('guest')+' guest visits';
+ const p=(k,one,many)=>n(k)+' '+(n(k)==1?one:many);
+ sum.textContent='Last 24 hours: '+p('signup','new account','new accounts')+' · '+n('signin')+' signed in · '+p('visit','visit','visits')+' · '+p('guest','guest visit','guest visits');
  if(!rows.length){l.append(el('p','No activity yet.','note'));return}
  rows.forEach(a=>{const d=el('div',null,'adrow'),b=el('b');
   if(a.kind=='guest')b.textContent='Guest visit'+(a.sid?' · #'+a.sid:'');
