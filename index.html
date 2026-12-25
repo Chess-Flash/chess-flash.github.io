@@ -15,8 +15,14 @@
 <meta property="og:title" content="ChessFlash - Chess flashcards">
 <meta property="og:description" content="Make your own chess flashcards, board-position cards and interactive puzzles. Study openings, tactics and endgames, and keep your daily streak going.">
 <meta property="og:url" content="https://chess-flash.github.io/">
-<meta property="og:image" content="https://chess-flash.github.io/favicon.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://chess-flash.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ChessFlash - chess flashcards and interactive puzzles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ChessFlash - Chess flashcards">
+<meta name="twitter:description" content="Make your own chess flashcards, board-position cards and interactive puzzles. Study openings, tactics and endgames, and keep your daily streak going.">
+<meta name="twitter:image" content="https://chess-flash.github.io/og-image.png">
 
 <meta name="claude:search" content="ChessFlash is a chess flashcard maker and trainer. People create question cards, board-position cards with multiple choice or reveal answers, and interactive puzzles like Chess.com puzzles, then study them. It has a green chessboard look with a board editor.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -723,7 +729,7 @@ function tile(c,own,del=false){const cell=el('div',null,'cell'+(own||del?' own':
  t.append(l,el('b',c.q));
  const r=el('div',null,'row'),s=el('button','Study');s.onclick=()=>startStudy([c]);r.append(s);
  const e=el('button',own?'Edit':'Customize');e.onclick=()=>openEditor(c.type,c,own);r.append(e);
- if(own&&c.vis&&c.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-link"></i>';lk.title='Copy link';lk.setAttribute('aria-label','Copy link');lk.onclick=()=>copyText(linkFor('card',c.id));r.append(lk)}
+ if(own&&c.vis&&c.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-share-nodes"></i> Share';lk.onclick=()=>shareLink(linkFor('card',c.id));r.append(lk)}
  t.append(r);
  if(own||del){const rm=()=>del?delSample(c.id):delCard(c.id);
    const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete card');b.onclick=rm;return b};
@@ -1334,6 +1340,7 @@ const baseUrl=()=>location.href.split('#')[0];
 const pubId=(k,id)=>ACCT.user.uid+'_'+k[0]+'_'+id;
 const linkFor=(k,id)=>baseUrl()+'#/'+k[0]+'/'+pubId(k,id);
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Link copied')}catch(e){window.prompt('Copy this link:',t)}}
+async function shareLink(url,title){if(navigator.share){try{await navigator.share({title:title||'ChessFlash',url});return}catch(e){if(e&&e.name=='AbortError')return}}copyText(url,'Link copied — send it to a friend!')}
 function visBadge(v){const s=el('span',null,'badge');s.innerHTML='<i class="fa-solid '+(v=='public'?'fa-globe':'fa-link')+'"></i> '+(v=='public'?'Public':'Unlisted');return s}
 function visPicker(box,get,set,list=VIS){box.textContent='';const ok=canShare();
  list.forEach(([v,ic,t,d])=>{const b=el('button',null,'vo'+(get()==v?' on':''));b.type='button';
@@ -1369,7 +1376,7 @@ function deckTile(d){const cell=el('div',null,'cell own'),t=el('div',null,'tile'
  const r=el('div',null,'row'),s=el('button','Study');s.disabled=!cs.length;s.onclick=()=>startStudy(cs.slice());
  const o=el('button');o.innerHTML='<i class="fa-solid fa-sort"></i> Order';o.disabled=!cs.length;o.title='Change the order of cards in this deck';o.onclick=()=>openOrder(d);
  const e=el('button','Edit');e.onclick=()=>openDeck(d);r.append(s,o,e);
- if(d.vis&&d.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-link"></i>';lk.title='Copy link';lk.setAttribute('aria-label','Copy link');lk.onclick=()=>copyText(linkFor('deck',d.id));r.append(lk)}
+ if(d.vis&&d.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-share-nodes"></i> Share';lk.onclick=()=>shareLink(linkFor('deck',d.id));r.append(lk)}
  t.append(r);addSwipeDel(cell,t,()=>delDeck(d.id));return cell}
 function renderDecks(){const m=$('dkList');m.textContent='';
  if(!decks.length)m.append(el('div','No decks yet. A deck is a playlist of your cards that you can study or share.','empty'));
@@ -1516,7 +1523,8 @@ function pubTile(r){const cell=el('div',null,'cell'),t=el('div',null,'tile'),isD
  const row=el('div',null,'row'),o=el('button','Open','p'),s=el('button','Study');
  o.onclick=()=>{location.hash='#/'+r.kind[0]+'/'+r.id};
  s.onclick=()=>{const l=isD?((pl&&pl.cards)||[]).filter(valid):pl&&valid(pl)?[pl]:[];if(l.length)startStudy(l)};
- row.append(o,s);
+ const sh=el('button');sh.innerHTML='<i class="fa-solid fa-share-nodes"></i> Share';sh.onclick=()=>shareLink(baseUrl()+'#/'+r.kind[0]+'/'+r.id,r.title||'ChessFlash');
+ row.append(o,s,sh);
  const mine=ACCT.user&&ACCT.mode=='firebase'&&r.owner==ACCT.user.uid;
  const prefix=ACCT.user&&ACCT.user.uid+'_'+r.kind[0]+'_';
  const own=mine&&prefix&&String(r.id||'').startsWith(prefix)?(isD?decks.find(d=>d.id==r.id.slice(prefix.length)):cards.find(c=>c.id==r.id.slice(prefix.length))):null;
@@ -1623,7 +1631,7 @@ function drawFriendBtn(){const b=$('uFr');b.textContent='';if(!curU||$('user').h
  else if(st=='sent'){mk('Request sent');mk('Cancel','',()=>dropFriend(f.id).catch(bad))}
  else if(st=='incoming'){mk('Accept','p',()=>acceptFriend(f).catch(bad));mk('Decline','',()=>dropFriend(f.id).catch(bad))}
  else{mk('Friends ✓');const r=mk('Remove','',()=>{});sure(r,'',()=>dropFriend(f.id).catch(bad))}}
-$('uShare').onclick=()=>copyText(baseUrl()+'#/u/'+encodeURIComponent(curU.hint),'Profile link copied');
+$('uShare').onclick=()=>shareLink(baseUrl()+'#/u/'+encodeURIComponent(curU.hint),'@'+curU.hint+' on ChessFlash');
 const goHome=()=>{clearHash();curU=null;SH=null;show('home');renderHome()};
 $('logoHome').onclick=goHome;
 $('uBack').onclick=$('sBack').onclick=goHome;
@@ -1662,7 +1670,7 @@ $('sEdit').onclick=()=>{if(!SH||SH.r.kind!='deck')return;if(!ACCT.user)return op
  if(!d){saveCopies(SH.list,SH.name,SH.desc);d=decks[0];goHome();setView('decks');toast('Saved a copy — you can now add or remove cards.')}
  d.extra=Object.fromEntries(SH.list.map(c=>[c.id,c.q]));
  openDeck(d,!ownId)};
-$('sCopy').onclick=()=>copyText(baseUrl()+'#/'+SH.r.kind[0]+'/'+SH.id);
+$('sCopy').onclick=()=>shareLink(baseUrl()+'#/'+SH.r.kind[0]+'/'+SH.id,SH.name||'ChessFlash');
 function route(){const h=location.hash.replace(/^#\/?/,'').split('/');
  if(h[0]=='u'&&h[1])return openUser(decodeURIComponent(h[1]).toLowerCase());
  if((h[0]=='d'||h[0]=='c')&&h[1])return openShared(decodeURIComponent(h[1]))}
@@ -1671,7 +1679,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{cle
 
 /* profile page: public/private, view, link */
 $('pfView').onclick=()=>{const u=ACCT.user;if(u&&u.username)goUser(u.username)};
-$('pfLink').onclick=()=>{const u=ACCT.user;if(u&&u.username)copyText(baseUrl()+'#/u/'+encodeURIComponent(u.username),'Profile link copied')};
+$('pfLink').onclick=()=>{const u=ACCT.user;if(u&&u.username)shareLink(baseUrl()+'#/u/'+encodeURIComponent(u.username),'@'+u.username+' on ChessFlash')};
 
 /* side panel on big screens */
 const TIPS=['Control the center. Pawns and pieces on e4, d4, e5 and d5 give you more room.','Develop your knights and bishops, then castle early to keep your king safe.','Try not to move the same piece twice in the opening unless you have to.','Before every move, ask: what is my opponent threatening?','Rooks love open files. Put them where the pawns are gone.','In the endgame the king is a strong piece. Bring it to the center.','Look for checks, captures and threats first. Most tactics start there.','A knight on the rim is dim. Keep your knights near the center.'];
