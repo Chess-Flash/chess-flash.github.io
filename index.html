@@ -187,8 +187,9 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 <div class="bar"><b>All cards</b><button id="selAll" hidden>Select all</button><button id="selNone" hidden>Select none</button><button id="selMode">Select</button></div>
 <div id="all" class="grid"></div>
 <h2>Share or back up</h2>
-<div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button><button id="resSamples" hidden>Restore example cards</button></div>
+<div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button><button id="showPgn">Import PGN / FEN</button><button id="dlBackup">Download backup</button><button id="upBackup">Load backup file</button><input id="backupFile" type="file" accept=".json,application/json" hidden><button id="resSamples" hidden>Restore example cards</button></div>
 <div id="importBox" hidden style="margin-top:10px"><textarea id="importText" rows="3" placeholder="Paste a ChessFlash code here"></textarea><div class="row" style="margin-top:8px"><button id="doImport" class="p">Import cards</button></div></div>
+<div id="pgnBox" hidden style="margin-top:10px"><p class="note" style="margin:0 0 6px">Paste PGN games (creates one puzzle per game from its final move) or FEN positions (one per line). A FEN line can also be written as <code>Question | FEN | Answer | Explanation</code>.</p><textarea id="pgnText" rows="5" placeholder="[Event &quot;Example&quot;]&#10;1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#&#10;&#10;6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"></textarea><div class="row" style="margin-top:8px"><button id="doPgn" class="p">Import PGN / FEN</button></div></div>
 <p id="homeMsg" class="note" role="status"></p><p class="note"><span id="saveNote"></span> <button id="noteSign" class="linkbtn" hidden>Sign up or log in</button></p>
 </div>
 <div id="vDecks" hidden>
@@ -776,9 +777,69 @@ $('copyAll').onclick=async()=>{if(!cards.length){$('homeMsg').textContent='Creat
  const code=JSON.stringify(cards);try{await navigator.clipboard.writeText(code);$('homeMsg').textContent='Copied. Send it to a friend and they can paste it into Import.'}
  catch(e){$('importBox').hidden=false;$('importText').value=code;$('importText').select();$('homeMsg').textContent='Copy the code from the box.'}};
 $('showImport').onclick=()=>{$('importBox').hidden=!$('importBox').hidden};
-$('doImport').onclick=()=>{let l;try{l=JSON.parse($('importText').value);if(!Array.isArray(l))throw 0}catch(e){$('homeMsg').textContent='That doesn\'t look like a ChessFlash code.';return}
- l=l.filter(valid).map(c=>({...c,id:uid(),vis:undefined}));l.forEach(c=>{cards.push(c);persist(c)});
- $('importText').value='';$('importBox').hidden=true;renderHome();$('homeMsg').textContent=l.length+' card(s) imported.'};
+function importBackup(data){const rawCards=Array.isArray(data)?data:(data&&typeof data=='object'?data.cards:null);
+ const rawDecks=Array.isArray(data)?[]:(data&&Array.isArray(data.decks)?data.decks:[]);
+ if(!Array.isArray(rawCards)&&!rawDecks.length)return '';
+ const idmap=new Map(),cs=[];(rawCards||[]).filter(valid).forEach(c=>{const nid=uid();if(c.id)idmap.set(c.id,nid);cs.push({...c,id:nid,vis:undefined})});
+ const ds=[];rawDecks.filter(dvalid).forEach(d=>ds.push({...d,id:uid(),vis:'private',u:Date.now(),ids:(d.ids||[]).map(i=>idmap.get(i)).filter(Boolean)}));
+ cs.forEach(c=>{cards.push(c);persist(c)});ds.forEach(d=>{decks.push(d);dPersist(d)});renderHome();
+ return cs.length+' card(s)'+(ds.length?' and '+ds.length+' deck(s)':'')+' imported.'};
+$('doImport').onclick=()=>{let d;try{d=JSON.parse($('importText').value)}catch(e){$('homeMsg').textContent='That doesn\'t look like a ChessFlash code.';return}
+ const msg=importBackup(d);$('homeMsg').textContent=msg||'That doesn\'t look like a ChessFlash code or backup.';
+ if(msg){$('importText').value='';$('importBox').hidden=true}};
+const fenPlace=s=>{const r=String(s||'').split('/');return r.length==8&&r.every(x=>{let n=0;for(const ch of x){if(/[1-8]/.test(ch))n+=+ch;else if(/[pnbrqkPNBRQK]/.test(ch))n++;else return false}return n==8})};
+function fenCard(fenStr,q,ans,x){const f=String(fenStr||'').trim().split(/\s+/),place=f[0],turn=f[1]=='b'?'b':'w';
+ if(!fenPlace(place))return null;
+ try{const t=new Chess();if(!t.load(fullFen(place,turn)))return null}catch(e){return null}
+ return {id:uid(),type:'board',fen:place,turn,q:q||'What is the best move for '+(turn=='w'?'White':'Black')+'?',mode:'reveal',a:ans||'Open Edit to add the solution for this position.',x:x||'',vis:'private'}}
+function parsePgnFen(text){const out=[],blocks=[];let cur=[],hasMove=false;
+ const flush=()=>{if(cur.length){blocks.push(cur.join('\n'));cur=[];hasMove=false}};
+ for(const raw of text.split(/\r?\n/)){const ln=raw.trim();if(!ln)continue;
+  if(ln.startsWith('[')){if(hasMove)flush()}
+  else{if(/^1\./.test(ln)&&hasMove&&cur.some(x=>/^1\./.test(x)))flush();hasMove=true}
+  cur.push(ln)}
+ flush();
+ for(const b of blocks){
+  if(/^\s*\[/.test(b)||/\b\d+\./.test(b)){
+   const isFenLine=l=>!/^\s*\[/.test(l)&&l.split('|').some(p=>fenPlace(p.trim().split(/\s+/)[0]));
+   let lines=b.replace(/\r\n/g,'\n').split('\n').filter(l=>!isFenLine(l)),lastTag=-1,firstMove=-1;
+   lines.forEach((l,i)=>{if(/^\s*\[/.test(l))lastTag=i;else if(firstMove<0&&/\S/.test(l))firstMove=i});
+   if(lastTag>=0&&firstMove>lastTag&&lines[lastTag+1]&&lines[lastTag+1].trim())lines.splice(lastTag+1,0,'');
+   let pgn=lines.join('\n').trim();if(!/(?:1-0|0-1|1\/2-1\/2|\*)\s*$/.test(pgn))pgn+=' *';
+   const fenTag=(pgn.match(/\[FEN\s+"([^"]+)"\]/)||[])[1],g=new Chess();
+   let ok=false;try{ok=g.load_pgn(pgn)}catch(e){}
+   if(!ok&&fenTag){try{ok=g.load_pgn('[SetUp "1"]\n[FEN "'+fenTag+'"]\n\n'+pgn.replace(/^\[[^\n]*\]\n?/gm,'')+' *')}catch(e2){}}
+   const hdr=ok?g.header():{},h=ok?g.history({verbose:true}):[];
+   if(!h.length){const c=fenTag&&fenCard(fenTag,hdr.Event&&hdr.Event!='?'?hdr.Event:'');if(c)out.push(c);continue}
+   const g2=fenTag?new Chess(fenTag):new Chess();
+   try{for(const m of h.slice(0,-1))g2.move(m.san)}catch(e){continue}
+   const last=h.at(-1),pos=g2.fen().split(' '),turn=pos[1]||'w',uci=last.from+last.to+(last.promotion||'');
+   if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))continue;
+   const ev=hdr.Event&&hdr.Event!='?'?' · '+hdr.Event:'';
+   const c={id:uid(),type:'puzzle',fen:pos[0],turn,line:[uci],vis:'private',
+    q:last.san.includes('#')?(turn=='w'?'White to play and mate in 1.':'Black to play and mate in 1.'):'Find the last move played for '+(turn=='w'?'White':'Black')+'.',
+    x:'Solution: '+last.san+ev};
+   if(valid(c))out.push(c);
+  }
+  for(const ln of b.split(/\r?\n/)){if(/^\s*\[/.test(ln))continue;
+   const parts=ln.split('|').map(s=>s.trim()).filter(Boolean);
+   const fi=parts.findIndex(p=>fenPlace(p.split(/\s+/)[0]));if(fi<0)continue;
+   const rest=parts.filter((_,i)=>i!=fi),c=fenCard(parts[fi],rest[0],rest[1],rest.slice(2).join(' · '));
+   if(c)out.push(c)}
+ }
+ return out}
+$('showPgn').onclick=()=>{$('pgnBox').hidden=!$('pgnBox').hidden;if(!$('pgnBox').hidden)$('pgnText').focus()};
+$('doPgn').onclick=()=>{const txt=$('pgnText').value.trim();if(!txt)return $('homeMsg').textContent='Paste PGN games or FEN positions first.';
+ const cs=parsePgnFen(txt);if(!cs.length)return $('homeMsg').textContent='No valid PGN games or FEN positions found. Check the format.';
+ cs.forEach(c=>{cards.push(c);persist(c)});$('pgnText').value='';$('pgnBox').hidden=true;renderHome();$('homeMsg').textContent=cs.length+' card(s) imported from PGN / FEN.'};
+$('dlBackup').onclick=()=>{const data={app:'ChessFlash',v:1,t:Date.now(),cards,decks};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='chessflash-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);$('homeMsg').textContent='Backup downloaded ('+cards.length+' card(s), '+decks.length+' deck(s)).'};
+$('upBackup').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{const msg=importBackup(JSON.parse(await f.text()));$('homeMsg').textContent=msg||'That file doesn\'t look like a ChessFlash backup.'}
+ catch(err){$('homeMsg').textContent='Couldn\'t read that backup file.'}e.target.value=''};
 
 /* editor */
 let D=null,rec=false,brush=null,G=null;
@@ -1020,7 +1081,7 @@ const skipUser=u=>{if(!u)return false;const un=String(u.username||'').toLowerCas
  return EXCLU[0].includes(un)||EXCLU[1].includes(uid)};
 const isAIVisit=()=>{try{const q=new URLSearchParams(location.search);if(q.has('ai')||q.has('opencode')||sessionStorage.getItem('cf.act.ai')=='1')return true}catch(e){}
  return !!(navigator.webdriver||window.__playwright||window.__puppeteer||/headless|opencode|playwright|puppeteer|selenium|bot|crawler/i.test(navigator.userAgent))};
-const inRange=r=>(Date.now()-(r.t||0))<=adRangeInfo()[2];
+const inRange=r=>{const ms=adRangeInfo()[2];return !ms||(Date.now()-(r.t||0))<=ms};
 const timeAgo=t=>{const s=Math.max(0,Math.floor((Date.now()-(t||0))/1000));
  if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return new Date(t||Date.now()).toLocaleString()};
 const sessId=()=>{try{let v=sessionStorage.getItem('cf.act.sid');if(!v){v=Math.random().toString(36).slice(2,8);sessionStorage.setItem('cf.act.sid',v)}return v}catch(e){return Math.random().toString(36).slice(2,8)}};
