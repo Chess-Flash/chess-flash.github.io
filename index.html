@@ -193,6 +193,7 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 </style>
 <section id="home">
 <div id="msgBanner" hidden><i class="fa-solid fa-hammer creator"></i><span id="msgBannerT"></span><button id="msgBannerRead" class="p">Read</button><button id="msgBannerX" aria-label="Dismiss">✕</button></div>
+<div id="verifyBar" hidden><i class="fa-solid fa-envelope-circle-check"></i><span id="verifyT">Please verify your email address.</span><button id="verifySend">Resend</button><button id="verifyDone" class="p">I've verified</button></div>
 <div class="hero" id="hHero"><h1>Learn chess, one card at a time</h1>
 <button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button></div>
 <p id="streakNote" class="note" style="text-align:center;margin:-14px 0 20px"></p>
@@ -517,7 +518,7 @@ section:not([hidden]){animation:rise .3s backwards}
 <button id="auGoogle" type="button" class="gbtn"><i class="fa-brands fa-google"></i> Continue with Google</button>
 <div class="or">or use any email</div>
 <form id="auForm" class="fm" novalidate>
-<label id="auNameW">Display name<input id="auName" autocomplete="name" maxlength="40"></label>
+<label id="auNameW">Username<input id="auUser" autocomplete="username" maxlength="20" placeholder="3-20 letters, numbers and _"></label>
 <label>Email<input id="auEmail" type="email" autocomplete="email"></label>
 <label>Password<input id="auPass" type="password" autocomplete="current-password"></label>
 <div class="err" id="auErr" role="alert"></div><div class="note" id="auOk" role="status"></div>
@@ -527,6 +528,13 @@ section:not([hidden]){animation:rise .3s backwards}
 </div>
 <div id="auPrev" hidden><p class="note">You're looking at ChessFlash inside Claude. Real sign up and log in (Google or any email) work on the live website once it is connected. Here you can try the profile with a demo account.</p><button id="auDemo" class="p">Try the demo account</button></div>
 <div id="auNone" hidden><p class="note" id="auNoneT"></p></div>
+</div></div>
+<div id="ovUn" class="ov blur" hidden><div class="modal gate" role="dialog" aria-modal="true" aria-label="Choose a username">
+<div class="ic"><i class="fa-solid fa-at"></i></div>
+<b style="font-size:20px">Choose your username</b>
+<p class="note">Friends use your username to find you and open your profile. It's 3–20 letters, numbers or _, and can't be changed later to someone else's name.</p>
+<form id="unForm" class="fm"><label>Username<input id="unIn" autocomplete="username" maxlength="20" placeholder="letters, numbers and _"></label>
+<div class="err" id="unErr" role="alert"></div><button id="unGo" type="submit" class="p">Save username</button></form>
 </div></div>
 <style>
 /* sharing + layout (Update 2) */
@@ -589,6 +597,8 @@ body.studying .mnav{display:none}
 #msgBanner{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;padding:11px 14px;margin:2px 0 14px;font-weight:600}
 #msgBanner span{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #msgBanner button{padding:6px 12px;font-size:14px}
+#verifyBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--p2rgb) 16%,var(--card));border:1px solid color-mix(in srgb,var(--p2rgb) 55%,var(--line));border-radius:14px;padding:11px 14px;margin:2px 0 14px;font-weight:600}
+#verifyBar i{color:var(--acc)}#verifyBar span{flex:1;min-width:180px}#verifyBar button{padding:6px 12px;font-size:14px}
 .adrow{padding:10px 0;border-top:1px solid var(--line)}.adrow:first-of-type{border-top:0}
 .adrow p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.adrow .row{margin-top:6px}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -999,8 +1009,8 @@ $('tgMove').onclick=()=>{SET.move=!SET.move;saveSet()};
 $('tgConf').onclick=()=>{SET.confetti=!SET.confetti;saveSet()};
 const LOG=[];
 function openOv(id){const o=$(id);o.hidden=false;(o.querySelector('.p')||o.querySelector('[data-close]')).focus()}
-function closeOv(){if(!$('ovWarn').hidden)try{sessionStorage.setItem('cf.warned','1')}catch(e){}goProfile=false;document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
-document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('pointerdown',e=>{if(e.target==o)closeOv()});o.querySelector('[data-close]').onclick=closeOv});
+function closeOv(){if(!$('ovUn').hidden)return;if(!$('ovWarn').hidden)try{sessionStorage.setItem('cf.warned','1')}catch(e){}goProfile=false;document.querySelectorAll('.ov').forEach(o=>o.hidden=true)}
+document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('pointerdown',e=>{if(e.target==o)closeOv()});const c=o.querySelector('[data-close]');if(c)c.onclick=closeOv});
 addEventListener('keydown',e=>{if(e.key=='Escape')closeOv()});
 $('btnSet').onclick=()=>openOv('ovSet');
 const seen=()=>{try{return localStorage.getItem('chessflash.seenlog')}catch(e){return null}};
@@ -1194,7 +1204,7 @@ async function startAuth(){
  else if(window.claude?.use){ACCT.mode='preview';try{ACCT.user=JSON.parse(localStorage.getItem('chessflash.demo'))}catch(e){}ACCT.ready=true;drawAcct();route()}
  else{ACCT.ready=true;drawAcct();route()}}
 function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&unsubN();unsubD&&unsubD();unsubF&&unsubF();unsubAct&&unsubAct();unsubFbAdmin&&unsubFbAdmin();unsubU=unsubC=unsubN=unsubD=unsubF=unsubAct=unsubFbAdmin=null;actDocId='';actLoggedUser='';actLoggedName='';cLoaded=dLoaded=false;pubCache=null;profSig='';profReady=false;fr=[];
- if(!u){ACCT.user=null;unsubM&&unsubM();unsubM=null;msgs=[];drawMsgs();drawAdmin();if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;dcol=null;document.querySelector('.tab[data-tab=profile]').classList.remove('has');drawAcct();renderHome();maybeWarn();logGuestVisit();return}
+ if(!u){ACCT.user=null;$('ovUn').hidden=true;$('verifyBar').hidden=true;unsubM&&unsubM();unsubM=null;msgs=[];drawMsgs();drawAdmin();if(getOwner()){wipeLocal();setOwner('')}col=null;ncol=null;dcol=null;document.querySelector('.tab[data-tab=profile]').classList.remove('has');drawAcct();renderHome();maybeWarn();logGuestVisit();return}
  const own=getOwner();anon=!own;if(own&&own!=u.uid)wipeLocal();setOwner(u.uid);
  ACCT.user={uid:u.uid,email:u.email||'',name:u.displayName||'',username:'',photo:'',gphoto:u.photoURL||'',desc:''};uFirst=true;
  const uref=FS.collection('users').doc(u.uid);
@@ -1203,7 +1213,7 @@ function onFbUser(u){ACCT.ready=true;unsubU&&unsubU();unsubC&&unsubC();unsubN&&u
  const nc=uref.collection('notes');unsubN=nc.onSnapshot(notesHandler(nc),()=>{});
  const dc=uref.collection('decks');unsubD=dc.onSnapshot(decksHandler(dc),()=>{});
  unsubF=FS.collection('friendships').where('users','array-contains',u.uid).onSnapshot(friendsHandler,()=>{});
- loadMsgs();afterSignIn();drawAcct();renderHome()}
+ loadMsgs();drawVerify();sendVerify(false);afterSignIn();drawAcct();renderHome()}
 function onUserDoc(s){if(s.metadata&&s.metadata.hasPendingWrites)return;const u=ACCT.user;if(!u)return;const d=(s.exists?s.data():null)||{};
  if(d.displayName!=null)u.name=d.displayName;u.username=d.username||'';u.photo=d.photo||'';u.ppub=!!d.profilePublic;u.desc=d.description||'';
  if(uFirst){uFirst=false;if(d.stats)ST=anon?mergeStats(d.stats,ST):normStats(d.stats);if(d.settings)SET={...SET0,...d.settings};
@@ -1212,7 +1222,8 @@ function onUserDoc(s){if(s.metadata&&s.metadata.hasPendingWrites)return;const u=
  if(u.username&&actDocId&&actLoggedUser==u.uid&&actLoggedName!=u.username){actLoggedName=u.username;
   if(skipUser(u))FS.collection('activity').doc(actDocId).delete().catch(()=>{});
   else FS.collection('activity').doc(actDocId).update({username:u.username,name:u.name}).catch(()=>{})}
- profReady=true;schedProf();schedPub();drawStreak();drawAcct();if(!$('progress').hidden)drawProgress()}
+ profReady=true;schedProf();schedPub();drawStreak();drawAcct();if(!$('progress').hidden)drawProgress();
+ if(!u.username&&canShare())showUsernameGate();else $('ovUn').hidden=true;drawVerify()}
 function afterSignIn(){const go=goProfile;closeOv();if(go||!$('profile').hidden)openProfile()}
 function maybeWarn(){if(ACCT.mode!='firebase'||!ACCT.ready||ACCT.user)return;let no='',ses='';try{no=localStorage.getItem('chessflash.noask');ses=sessionStorage.getItem('cf.warned')}catch(e){}if(no||ses)return;
  setTimeout(()=>{if(ACCT.user||document.body.classList.contains('studying')||[...document.querySelectorAll('.ov')].some(o=>!o.hidden))return;openOv('ovWarn')},1200)}
@@ -1224,25 +1235,63 @@ $('gUp').onclick=()=>{openAuth('up');goProfile=true};
 $('gIn').onclick=()=>{openAuth('in');goProfile=true};
 /* sign up / log in */
 const AUTHERR={'auth/email-already-in-use':'That email already has an account. Try Log in.','auth/invalid-email':'That email address doesn\'t look right.','auth/weak-password':'Choose a password with at least 6 characters.','auth/user-not-found':'No account with that email. Try Sign up.','auth/wrong-password':'Wrong email or password.','auth/invalid-credential':'Wrong email or password.','auth/invalid-login-credentials':'Wrong email or password.','auth/missing-password':'Enter your password.','auth/too-many-requests':'Too many tries. Wait a bit and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/unauthorized-domain':'This website isn\'t allowed to sign in yet. Add it under Authorized domains in Firebase.','auth/operation-not-allowed':'This sign-in method isn\'t turned on in Firebase yet.'};
+const normUn=v=>String(v||'').trim().toLowerCase().replace(/^@/,'');
+const badUn=u=>!/^[a-z0-9_]{3,20}$/.test(u);
+const unTaken=async(u,uid)=>{if(!FS)return false;const s=await FS.collection('usernames').doc(u).get();return s.exists&&s.data().uid!=uid};
+function showUsernameGate(){if(!canShare()||!ACCT.user||ACCT.user.username)return;const g=$('ovUn');
+ if(g.hidden){$('unIn').value=String(ACCT.user.name||'').toLowerCase().replace(/[^a-z0-9_]/g,'_').slice(0,20);$('unErr').textContent='';g.hidden=false;setTimeout(()=>$('unIn').focus(),60)}}
+const isPassUser=u=>!!(u&&Array.isArray(u.providerData)&&u.providerData.some(p=>p.providerId=='password'));
+let lastVerSent=0;
+async function sendVerify(force){const u=FA&&FA.currentUser;if(!u||!isPassUser(u)||u.emailVerified)return;
+ const now=Date.now();if(!force&&now-lastVerSent<60000)return;lastVerSent=now;
+ try{await u.sendEmailVerification()}catch(e){}}
+function drawVerify(){const u=FA&&FA.currentUser,show=!!(u&&isPassUser(u)&&!u.emailVerified);
+ $('verifyBar').hidden=!show;if(show)$('verifyT').textContent='Check your inbox ('+u.email+') and click the link to verify your email.'}
+$('verifySend').onclick=async()=>{try{await sendVerify(true);toast('Verification email sent. Check your inbox and spam folder.')}catch(e){toast(AUTHERR[e.code]||'Couldn\'t send it right now.')}};
+$('verifyDone').onclick=async()=>{try{const u=FA.currentUser;await u.reload();drawVerify();toast(u.emailVerified?'Email verified ✓':'Not verified yet — check your inbox and spam folder.')}catch(e){}};
+$('unForm').onsubmit=async e=>{e.preventDefault();const u=ACCT.user;if(!u)return;const un=normUn($('unIn').value);$('unErr').textContent='';
+ if(badUn(un))return $('unErr').textContent='Username: 3 to 20 letters, numbers or _ (no spaces).';
+ $('unGo').disabled=true;
+ try{if(await unTaken(un,u.uid))throw new Error('That username is taken. Try another.');
+  await saveProfile(u.name||un,un,u.desc||'');$('ovUn').hidden=true;toast('Welcome, @'+un+'!');
+ }catch(x){$('unErr').textContent=x.message||'Couldn\'t save. Try again.'}
+ $('unGo').disabled=false};
 function setAuthTab(t){authTab=t;const up=t=='up';$('auTitle').textContent=up?'Sign up':'Log in';$('auTabUp').classList.toggle('on',up);$('auTabIn').classList.toggle('on',!up);
  $('auNameW').hidden=!up;$('auGo').textContent=up?'Create account':'Log in';$('auForgot').hidden=up;$('auPass').autocomplete=up?'new-password':'current-password';$('auErr').textContent='';$('auOk').textContent=''}
 function openAuth(t){closeOv();setAuthTab(t);const fb=ACCT.mode=='firebase',pv=ACCT.mode=='preview';
  $('auReal').hidden=!fb;$('auPrev').hidden=!pv;$('auNone').hidden=fb||pv;
  $('auNoneT').textContent=ACCT.fail?'Couldn\'t reach the sign-in service. Check your connection and try again later.':'Sign up and log in aren\'t switched on for this website yet.';
  if(!fb&&!pv)$('auTitle').textContent='Sign up or log in';
- openOv('ovAuth');if(fb)$('auEmail').focus()}
-$('auTabUp').onclick=()=>setAuthTab('up');$('auTabIn').onclick=()=>setAuthTab('in');
+ openOv('ovAuth');if(fb)(authTab=='up'?$('auUser'):$('auEmail')).focus()}
+$('auTabUp').onclick=()=>{setAuthTab('up');$('auUser').focus()};$('auTabIn').onclick=()=>{setAuthTab('in');$('auEmail').focus()};
 const auErr=m=>{$('auErr').textContent=m;$('auOk').textContent=''};
 $('auForm').onsubmit=async e=>{e.preventDefault();auErr('');
- const email=$('auEmail').value.trim(),pw=$('auPass').value,name=$('auName').value.trim();
+ const email=$('auEmail').value.trim(),pw=$('auPass').value,un=normUn($('auUser').value);
+ if(authTab=='up'){
+  if(!un)return auErr('Pick a username (3–20 letters, numbers or _).');
+  if(badUn(un))return auErr('Username: 3 to 20 letters, numbers or _ (no spaces).');
+  if(!email||!pw)return auErr('Enter your email and password.');
+  if(pw.length<6)return auErr('Choose a password with at least 6 characters.');
+  $('auGo').disabled=true;
+  try{
+   if(await unTaken(un))return auErr('That username is taken. Try another.');
+   try{sessionStorage.setItem('cf.act.new','1')}catch(x){}
+   const c=await FA.createUserWithEmailAndPassword(email,pw);
+   try{await FS.batch().set(FS.collection('usernames').doc(un),{uid:c.user.uid})
+     .set(FS.collection('users').doc(c.user.uid),{username:un,displayName:un},{merge:true}).commit()}
+   catch(err){try{await c.user.delete()}catch(x){}throw new Error('Couldn\'t save your username. Please try again.')}
+   try{await c.user.updateProfile({displayName:un});await c.user.sendEmailVerification()}catch(x){}
+   $('auPass').value='';$('auUser').value='';
+   auOk('Account created! We sent a verification email to '+email+'. Check your inbox.');
+  }catch(x){auErr(AUTHERR[x.code]||x.message||'Something went wrong. Try again.')}
+  $('auGo').disabled=false;return;
+ }
  if(!email||!pw)return auErr('Enter your email and password.');
  $('auGo').disabled=true;
- try{if(authTab=='up'){try{sessionStorage.setItem('cf.act.new','1')}catch(x){}const c=await FA.createUserWithEmailAndPassword(email,pw);
-    if(name){try{await c.user.updateProfile({displayName:name})}catch(x){}try{await FS.collection('users').doc(c.user.uid).set({displayName:name},{merge:true})}catch(x){}}}
-  else await FA.signInWithEmailAndPassword(email,pw);
-  $('auPass').value=''}
+ try{await FA.signInWithEmailAndPassword(email,pw);$('auPass').value='';sendVerify(false)}
  catch(x){auErr(AUTHERR[x.code]||'Something went wrong. Try again.')}
  $('auGo').disabled=false};
+const auOk=m=>{$('auErr').textContent='';$('auOk').textContent=m};
 $('auGoogle').onclick=async()=>{auErr('');
  try{const r=await FA.signInWithPopup(new firebase.auth.GoogleAuthProvider());
   if(r&&r.additionalUserInfo&&r.additionalUserInfo.isNewUser)try{sessionStorage.setItem('cf.act.new','1')}catch(x){}}
@@ -1281,7 +1330,8 @@ async function saveProfile(name,un,desc){const u=ACCT.user;
  u.name=name;u.username=un;u.desc=desc;schedProf();schedPub()}
 $('pfSave').onclick=async()=>{const u=ACCT.user;if(!u)return;$('pfErr').textContent='';$('pfOk').textContent='';
  const name=$('pfNameIn').value.trim().slice(0,40),un=$('pfUserIn').value.trim().toLowerCase().replace(/^@/,''),desc=$('pfDescIn').value.trim().slice(0,200);
- if(un&&!/^[a-z0-9_]{3,20}$/.test(un))return $('pfErr').textContent='Username: 3 to 20 letters, numbers or _ (no spaces).';
+ if(!un)return $('pfErr').textContent='Pick a username (3 to 20 letters, numbers or _).';
+ if(!/^[a-z0-9_]{3,20}$/.test(un))return $('pfErr').textContent='Username: 3 to 20 letters, numbers or _ (no spaces).';
  $('pfSave').disabled=true;
  try{await saveProfile(name,un,desc);$('pfOk').textContent='Saved ✓';drawProfile(false);drawAcct()}catch(x){$('pfErr').textContent=x.message||'Couldn\'t save. Try again.'}
  $('pfSave').disabled=false};
