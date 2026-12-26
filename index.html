@@ -15,7 +15,7 @@
 <meta property="og:title" content="ChessFlash - Chess flashcards">
 <meta property="og:description" content="Make your own chess flashcards, board-position cards and interactive puzzles. Study openings, tactics and endgames, and keep your daily streak going.">
 <meta property="og:url" content="https://chess-flash.github.io/">
-<meta property="og:image" content="https://chess-flash.github.io/og-image.png?v=2">
+<meta property="og:image" content="https://chess-flash.github.io/og-image.png?v=3">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ChessFlash - Chess flashcards">
 <meta name="twitter:description" content="Make your own chess flashcards, board-position cards and interactive puzzles. Study openings, tactics and endgames, and keep your daily streak going.">
-<meta name="twitter:image" content="https://chess-flash.github.io/og-image.png?v=2">
+<meta name="twitter:image" content="https://chess-flash.github.io/og-image.png?v=3">
 
 <meta name="claude:search" content="ChessFlash is a chess flashcard maker and trainer. People create question cards, board-position cards with multiple choice or reveal answers, and interactive puzzles like Chess.com puzzles, then study them. It has a green chessboard look with a board editor.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -182,6 +182,13 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 .pickrow{display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--mut);font-size:13px}
 .pickrow input{width:24px;height:24px;flex:none;accent-color:var(--acc);margin:0}
 .pickrow span{margin-left:auto}
+.dotsBtn{border:0;background:none;color:var(--mut);padding:2px 6px;border-radius:8px;font-size:16px;line-height:1;margin-left:auto;flex:none}
+.dotsBtn:hover{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.pickrow .badge+.dotsBtn{margin-left:0}
+.tilemenu{position:fixed;z-index:40;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-width:150px}
+.tilemenu button{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:none;padding:9px 11px;font-weight:600}
+.tilemenu button:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.tilemenu i{color:var(--acc);width:18px;text-align:center}
 @keyframes rise{from{opacity:0;translate:0 14px}}
 </style>
 <section id="home">
@@ -716,6 +723,21 @@ const SECS=['home','pick','editor','study','profile','progress','notes','note','
 function show(id){if(!$('note').hidden&&id!='note')leaveNote();document.body.classList.toggle('studying',id=='study');for(const s of SECS)$(s).hidden=s!=id;$('mNav').hidden=id!='home';window.scrollTo(0,0);
  const t={home:'home',notes:'notes',note:'notes',pick:'create',editor:'create',profile:'profile',user:'home',shared:'home',disc:'disc',friends:'friends'}[id];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==t))}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+let openMenu=null;
+const closeMenu=()=>{if(openMenu){openMenu.remove();openMenu=null}};
+function tileMenu(anchor,items){closeMenu();
+ const m=el('div',null,'tilemenu');
+ items.forEach(([ic,label,fn,dis])=>{const b=el('button');b.disabled=!!dis;b.innerHTML='<i class="fa-solid '+ic+'"></i> '+label;
+  b.onclick=e=>{e.stopPropagation();closeMenu();fn&&fn()};m.append(b)});
+ document.body.append(m);const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+ m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+ m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px';
+ openMenu=m;
+}
+const dotsBtn=items=>{const b=el('button',null,'dotsBtn');b.type='button';b.innerHTML='<i class="fa-solid fa-ellipsis-vertical"></i>';
+ b.title='More options';b.setAttribute('aria-label','More options');b.onclick=e=>{e.stopPropagation();e.preventDefault();tileMenu(b,items)};return b};
+document.addEventListener('pointerdown',e=>{if(openMenu&&!openMenu.contains(e.target)&&!e.target.closest('.dotsBtn'))closeMenu()},true);
+addEventListener('keydown',e=>{if(e.key=='Escape')closeMenu()});addEventListener('resize',closeMenu);
 let off=new Set(),selecting=false;
 try{off=new Set(JSON.parse(localStorage.getItem('chessflash.off'))||[])}catch(e){}
 function saveOff(){try{localStorage.setItem('chessflash.off',JSON.stringify([...off]))}catch(e){}}
@@ -726,11 +748,13 @@ function tile(c,own,del=false){const cell=el('div',null,'cell'+(own||del?' own':
  const t=el('div',null,'tile'+(off.has(c.id)?' off':''));
  const l=el(selecting?'label':'div',null,'pickrow'),k=el('input');k.type='checkbox';k.checked=!off.has(c.id);
  k.onchange=()=>{k.checked?off.delete(c.id):off.add(c.id);t.classList.toggle('off',!k.checked);saveOff();syncSel()};
- l.append(k,document.createTextNode(KIND[c.type]));if(!own)l.append(el('span','Example'));else if(c.vis&&c.vis!='private')l.append(visBadge(c.vis));
+ l.append(k,document.createTextNode(KIND[c.type]));if(!own)l.append(el('span','Example'));
+ else{if(c.vis&&c.vis!='private')l.append(visBadge(c.vis));
+  const can=canShare()&&c.vis&&c.vis!='private';
+  l.append(dotsBtn([['fa-share-nodes','Share',()=>can?shareLink(linkFor('card',c.id)):toast('Set this card to Public or Unlisted to share it.')]]))}
  t.append(l,el('b',c.q));
  const r=el('div',null,'row'),s=el('button','Study');s.onclick=()=>startStudy([c]);r.append(s);
  const e=el('button',own?'Edit':'Customize');e.onclick=()=>openEditor(c.type,c,own);r.append(e);
- if(own&&c.vis&&c.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-share-nodes"></i> Share';lk.onclick=()=>shareLink(linkFor('card',c.id));r.append(lk)}
  t.append(r);
  if(own||del){const rm=()=>del?delSample(c.id):delCard(c.id);
    const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete card');b.onclick=rm;return b};
@@ -1373,11 +1397,11 @@ const deckCards=d=>d.ids.map(i=>cards.find(c=>c.id==i)).filter(Boolean);
 function addSwipeDel(cell,t,fn){const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete');b.onclick=fn;return b};cell.append(mk('l'),mk('r'),t);swipe(cell,t,()=>true)}
 function deckTile(d){const cell=el('div',null,'cell own'),t=el('div',null,'tile'),cs=deckCards(d);
  const h=el('div',null,'pickrow');h.append(document.createTextNode(cs.length+(cs.length==1?' card':' cards')));if(d.vis&&d.vis!='private')h.append(visBadge(d.vis));
+ const can=canShare()&&d.vis&&d.vis!='private';
+ h.append(dotsBtn([['fa-sort','Order',()=>openOrder(d),!cs.length],['fa-share-nodes','Share',()=>can?shareLink(linkFor('deck',d.id)):toast('Set this deck to Public or Unlisted to share it.')]]));
  t.append(h,el('b',d.name));if(d.desc)t.append(el('div',d.desc,'dsc'));
  const r=el('div',null,'row'),s=el('button','Study');s.disabled=!cs.length;s.onclick=()=>startStudy(cs.slice());
- const o=el('button');o.innerHTML='<i class="fa-solid fa-sort"></i> Order';o.disabled=!cs.length;o.title='Change the order of cards in this deck';o.onclick=()=>openOrder(d);
- const e=el('button','Edit');e.onclick=()=>openDeck(d);r.append(s,o,e);
- if(d.vis&&d.vis!='private'&&canShare()){const lk=el('button');lk.innerHTML='<i class="fa-solid fa-share-nodes"></i> Share';lk.onclick=()=>shareLink(linkFor('deck',d.id));r.append(lk)}
+ const e=el('button','Edit');e.onclick=()=>openDeck(d);r.append(s,e);
  t.append(r);addSwipeDel(cell,t,()=>delDeck(d.id));return cell}
 function renderDecks(){const m=$('dkList');m.textContent='';
  if(!decks.length)m.append(el('div','No decks yet. A deck is a playlist of your cards that you can study or share.','empty'));
