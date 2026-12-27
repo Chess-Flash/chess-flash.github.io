@@ -179,6 +179,8 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 .tile:hover{transform:translateY(-3px)}.selecting .tile.off{opacity:.5}.selecting .tile:not(.off){border-color:var(--acc)}
 .grid:not(.selecting) .pickrow{cursor:default}.grid:not(.selecting) .pickrow input{display:none}
 .bar{flex-wrap:wrap}
+#fBar{align-items:center;margin-bottom:12px}#fBar select{max-width:190px}#fMissed[aria-pressed=true],#fDue[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,var(--card));border-color:var(--acc)}
+#stRate button{flex:1 1 0;min-width:62px;padding:8px 6px;font-size:13px}
 .pickrow{display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--mut);font-size:13px}
 .pickrow input{width:24px;height:24px;flex:none;accent-color:var(--acc);margin:0}
 .pickrow span{margin-left:auto}
@@ -195,11 +197,18 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 <div id="msgBanner" hidden><i class="fa-solid fa-hammer creator"></i><span id="msgBannerT"></span><button id="msgBannerRead" class="p">Read</button><button id="msgBannerX" aria-label="Dismiss">✕</button></div>
 <div id="verifyBar" hidden><i class="fa-solid fa-envelope-circle-check"></i><span id="verifyT">Please verify your email address.</span><button id="verifySend">Resend</button><button id="verifyDone" class="p">I've verified</button></div>
 <div class="hero" id="hHero"><h1>Learn chess, one card at a time</h1>
-<button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button></div>
+<div class="row" style="justify-content:center"><button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button><button id="reviewBtn" class="big" hidden><i class="fa-solid fa-clock-rotate-left"></i> Review due <small id="dueCount"></small></button></div></div>
 <p id="streakNote" class="note" style="text-align:center;margin:-14px 0 20px"></p>
 <div class="seg" id="hSeg" role="tablist"><button data-v="cards" class="on">Cards</button><button data-v="decks">Decks</button></div>
 <div id="vCards">
-<div class="bar"><b>All cards</b><button id="selAll" hidden>Select all</button><button id="selNone" hidden>Select none</button><button id="selMode">Select</button></div>
+<div class="bar"><b id="cardHead">All cards</b><button id="selAll" hidden>Select all</button><button id="selNone" hidden>Select none</button><button id="selMode">Select</button></div>
+<div class="bar" id="fBar">
+ <div class="seg" id="fType" role="group" aria-label="Filter by card type"><button data-ft="all" class="on">All</button><button data-ft="question">Question</button><button data-ft="board">Board</button><button data-ft="puzzle">Puzzle</button></div>
+ <select id="fDeck" aria-label="Filter by deck"><option value="">All decks</option></select>
+ <button id="fMissed" aria-pressed="false"><i class="fa-solid fa-bullseye"></i> Missed only</button>
+ <button id="fDue" aria-pressed="false"><i class="fa-solid fa-clock-rotate-left"></i> Due only</button>
+ <button id="fClear" hidden>Clear filters</button>
+</div>
 <div id="all" class="grid"></div>
 <h2>Share or back up</h2>
 <div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button><button id="showPgn">Import PGN / FEN</button><button id="dlBackup">Download backup</button><button id="upBackup">Load backup file</button><input id="backupFile" type="file" accept=".json,application/json" hidden><button id="resSamples" hidden>Restore example cards</button></div>
@@ -322,7 +331,7 @@ section:not([hidden]){animation:rise .3s backwards}
 @keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}}
 @keyframes shake{20%{translate:-10px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}}
 @keyframes mark{0%{transform:scale(0);opacity:0}25%{transform:scale(1.2);opacity:1}40%,75%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
-@keyframes enter{from{opacity:0;translate:40px 0}}
+@keyframes enter{from{opacity:0;translate:40px 0}to{opacity:1;translate:0 0}}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
 <section id="study" hidden>
@@ -335,6 +344,7 @@ section:not([hidden]){animation:rise .3s backwards}
 <div id="stBody" class="form" style="gap:10px"></div>
 <div class="fb" id="stFb" role="status"></div>
 <div class="ans" id="stAns" hidden></div>
+<div class="row" id="stRate" hidden></div>
 <div class="row"><button id="stPrev">Previous</button><button id="stNext" class="p">Next</button><button id="stExit">Exit</button></div>
 </div></div>
 </section>
@@ -752,7 +762,7 @@ let off=new Set(),selecting=false;
 try{off=new Set(JSON.parse(localStorage.getItem('chessflash.off'))||[])}catch(e){}
 function saveOff(){try{localStorage.setItem('chessflash.off',JSON.stringify([...off]))}catch(e){}}
 const allCards=()=>[...cards,...liveSamples()];
-function syncSel(){const n=allCards().filter(c=>!off.has(c.id)).length;
+function syncSel(){const n=shownCards().filter(c=>!off.has(c.id)).length;
  $('selCount').textContent=n+(n==1?' card':' cards');$('studyBtn').disabled=!n}
 function tile(c,own,del=false){const cell=el('div',null,'cell'+(own||del?' own':''));
  const t=el('div',null,'tile'+(off.has(c.id)?' off':''));
@@ -793,9 +803,30 @@ async function delCard(id){const i=cards.findIndex(c=>c.id==id);if(i<0)return;co
 function delSample(id){if(sdel.has(id))return;sdel.add(id);off.delete(id);saveSamples();saveOff();renderHome();
  toast('Example card deleted',()=>{sdel.delete(id);saveSamples();renderHome()})}
 $('resSamples').onclick=()=>{sdel.clear();saveSamples();renderHome();toast('Example cards restored')};
+const F={type:'all',deck:'',missed:false,due:false};
+function matchFilter(c){if(F.type!='all'&&c.type!=F.type)return false;
+ if(F.deck){const d=decks.find(x=>x.id==F.deck);if(!d||!d.ids.includes(c.id))return false}
+ if(F.missed&&!(ST.missed&&ST.missed[c.id]))return false;
+ if(F.due&&!isDue(c))return false;
+ return true}
+const shownCards=()=>allCards().filter(matchFilter);
+function drawFilters(){document.querySelectorAll('#fType button').forEach(b=>b.classList.toggle('on',b.dataset.ft==F.type));
+ const s=$('fDeck'),prev=F.deck;s.textContent='';const o0=el('option','All decks');o0.value='';s.append(o0);
+ decks.forEach(d=>{const o=el('option',d.name);o.value=d.id;s.append(o)});s.value=prev;if(s.value!=prev){F.deck='';s.value=''}
+ $('fMissed').setAttribute('aria-pressed',String(F.missed));$('fDue').setAttribute('aria-pressed',String(F.due));
+ const active=F.type!='all'||!!F.deck||F.missed||F.due;
+ $('fClear').hidden=!active;$('cardHead').textContent=active?'Filtered cards':'All cards'}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+document.querySelectorAll('#fType button').forEach(b=>b.onclick=()=>{F.type=b.dataset.ft;renderHome()});
+$('fDeck').onchange=e=>{F.deck=e.target.value;renderHome()};
+$('fMissed').onclick=()=>{F.missed=!F.missed;renderHome()};
+$('fDue').onclick=()=>{F.due=!F.due;renderHome()};
+$('fClear').onclick=()=>{F.type='all';F.deck='';F.missed=F.due=false;renderHome()};
+$('reviewBtn').onclick=()=>{const l=shuffle(dueCards(shownCards().filter(c=>!off.has(c.id)))).slice(0,30);
+ if(l.length)startStudy(l)};
 function renderHome(){const m=$('all');m.textContent='';
  m.classList.toggle('selecting',selecting);$('selAll').hidden=$('selNone').hidden=!selecting;$('selMode').textContent=selecting?'Done':'Select';$('selMode').classList.toggle('p',selecting);
- cards.forEach(c=>m.append(tile(c,true)));liveSamples().forEach(c=>m.append(tile(c,false,true)));$('resSamples').hidden=!sdel.size;syncSel();
+ drawFilters();cards.filter(matchFilter).forEach(c=>m.append(tile(c,true)));liveSamples().filter(matchFilter).forEach(c=>m.append(tile(c,false,true)));$('resSamples').hidden=!sdel.size;syncSel();drawDue();
  const fb=ACCT.mode=='firebase';
  $('saveNote').textContent=fb&&ACCT.user?'Your cards are saved to your account.':col?'Your cards are saved to your Claude account and are private to you.':'Your cards are only saved in this browser.'+(fb?' Sign in to keep them safe.':'');
  $('noteSign').hidden=!(fb&&!ACCT.user);renderDecks();schedPub()}
@@ -813,7 +844,7 @@ document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openEditor(b.da
 $('selMode').onclick=()=>{selecting=!selecting;renderHome()};
 $('selAll').onclick=()=>{off.clear();saveOff();renderHome()};
 $('selNone').onclick=()=>{off=new Set(allCards().map(c=>c.id));saveOff();renderHome()};
-$('studyBtn').onclick=()=>{const l=allCards().filter(c=>!off.has(c.id));if(!l.length)return;for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}startStudy(l)};
+$('studyBtn').onclick=()=>{const l=shuffle(shownCards().filter(c=>!off.has(c.id)));if(!l.length)return;startStudy(l)};
 $('copyAll').onclick=async()=>{if(!cards.length){$('homeMsg').textContent='Create a card first.';return}
  const code=JSON.stringify(cards);try{await navigator.clipboard.writeText(code);$('homeMsg').textContent='Copied. Send it to a friend and they can paste it into Import.'}
  catch(e){$('importBox').hidden=false;$('importText').value=code;$('importText').select();$('homeMsg').textContent='Copy the code from the box.'}};
@@ -970,21 +1001,31 @@ function ding(){if(!SET.sound)return;try{AC=AC||new(window.AudioContext||window.
 /* stats + daily streak */
 const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
-let ST={days:[],right:0,wrong:0,best:0};
+let ST={days:[],right:0,wrong:0,best:0,rev:{},missed:{}};
 try{const o=JSON.parse(localStorage.getItem('chessflash.stats'));if(o)ST={...ST,...o}}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('chessflash.streak'));if(o&&o.count&&!ST.days.length){const b=new Date(o.last+'T12:00:00');for(let i=0;i<o.count;i++){const d=new Date(b);d.setDate(b.getDate()-i);ST.days.push(day(d))}ST.days.sort();ST.best=Math.max(ST.best,o.count)}}catch(e){}
 function streakOf(days){const s=new Set(days),t=s.has(dayAgo(0)),st=t?0:s.has(dayAgo(1))?1:-1;let n=0;if(st>=0)while(s.has(dayAgo(st+n)))n++;return{count:n,today:t}}
 function streak(){return streakOf(ST.days)}
 function saveStats(){try{localStorage.setItem('chessflash.stats',JSON.stringify(ST))}catch(e){}pushUser({stats:ST});schedProf()}
 function score(ok){ok?ST.right++:ST.wrong++;saveStats()}
+function markMiss(c){if(!c)return;ST.missed=ST.missed||{};if(!ST.missed[c.id]){ST.missed[c.id]=Date.now();saveStats()}}
+function clearMiss(c){if(!c||!ST.missed||!ST.missed[c.id])return;delete ST.missed[c.id];saveStats()}
 function hit(){if(streak().today)return;ST.days=[...new Set([...ST.days,dayAgo(0)])].sort().slice(-400);ST.best=Math.max(ST.best,streak().count);saveStats();drawStreak(true)}
+/* spaced repetition */
+const SRS_IV=[0,1,3,7,14,30,60];
+const isDue=c=>{const r=ST.rev&&ST.rev[c.id];return !r||!r.d||r.d<=dayAgo(0)};
+const dueCards=list=>(list||allCards()).filter(isDue);
+function drawDue(){const n=dueCards(shownCards()).filter(c=>!off.has(c.id)).length;
+ $('dueCount').textContent=n?'('+n+')':'';$('reviewBtn').hidden=!n;
+ const s=streak(),note=$('streakNote').textContent;
+ if(n)$('streakNote').textContent=note.replace(/ · \d+ cards? due today\.?$/,'').replace(/([.!?])$/,'$1')+' · '+n+' card'+(n==1?'':'s')+' due today.'}
 function drawStreak(pop){const s=streak(),n=s.count,e=$('streak');
  e.innerHTML='<i class="fa-solid fa-fire"></i> '+n;e.className='streak'+(s.today?' hot':'');
  e.title=s.today?'Streak kept for today!':n?'Get one correct answer today to keep your streak':'Get a correct answer to start a streak';
  $('streakNote').textContent=s.today?'Streak safe for today. Come back tomorrow!':n?'Get one correct answer today to keep your '+n+'-day streak.':'Get a correct answer to start your streak.';
- if(pop)replay(e,'bump');drawRail()}
+ if(pop)replay(e,'bump');drawRail();drawDue()}
 function drawProgress(){const s=streak(),tot=ST.right+ST.wrong,g=$('pgStats');g.textContent='';
- [['fa-fire',s.count,'Day streak'],['fa-trophy',Math.max(ST.best,s.count),'Best streak'],['fa-circle-check',ST.right,'Correct answers'],['fa-bullseye',tot?Math.round(ST.right/tot*100)+'%':'–','Accuracy'],['fa-layer-group',cards.length,'Your cards']].forEach(([ic,v,l])=>{const d=el('div',null,'stat');d.append(el('i',null,'fa-solid '+ic),el('b',String(v)),el('span',l));g.append(d)});
+ [['fa-fire',s.count,'Day streak'],['fa-trophy',Math.max(ST.best,s.count),'Best streak'],['fa-circle-check',ST.right,'Correct answers'],['fa-bullseye',tot?Math.round(ST.right/tot*100)+'%':'–','Accuracy'],['fa-layer-group',cards.length,'Your cards'],['fa-clock-rotate-left',dueCards(cards).length,'Due today']].forEach(([ic,v,l])=>{const d=el('div',null,'stat');d.append(el('i',null,'fa-solid '+ic),el('b',String(v)),el('span',l));g.append(d)});
  const w=$('week');w.textContent='';const set=new Set(ST.days);
  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const x=el('div',null,'wd'+(set.has(day(d))?' on':'')+(i==0?' today':''));x.append(el('i',null,'fa-solid fa-check'),el('span',d.toLocaleDateString(undefined,{weekday:'short'})));w.append(x)}}
 const PALRGB={
@@ -1023,19 +1064,35 @@ $('btnLog').onclick=()=>{const l=$('logList');l.textContent='';
 applySet();dotOn();
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function replay(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
-function feedback(ok,t,quiet){const f=$('stFb');f.textContent=t;f.className='fb';void f.offsetWidth;f.classList.add(ok?'good':'wrong');if(!ok)score(false);
+function feedback(ok,t,quiet){const f=$('stFb');f.textContent=t;f.className='fb';void f.offsetWidth;f.classList.add(ok?'good':'wrong');
+ if(!ok){score(false);markMiss(deck[idx]);showRate(true)}
  if(!ok)replay(document.querySelector('#stSplit .stage'),'shake');
  if(!quiet&&deck[idx].type!='question'){const b=$('stBoard');b.querySelector('.mark')?.remove();
   const m=el('div',null,'mark '+(ok?'good':'wrong'));m.append(el('span',ok?'✓':'✕'));b.append(m);setTimeout(()=>m.remove(),1100)}}
+const RATE_BTNS=[['again','Again','fa-rotate-left'],['hard','Hard','fa-face-meh'],['good','Good','fa-thumbs-up'],['easy','Easy','fa-star']];
+function showRate(scored){const b=$('stRate');b.textContent='';b.hidden=false;
+ const dayText=n=>n?'Next review in '+n+' day'+(n>1?'s':''):'Due again today';
+ RATE_BTNS.forEach(([k,t,ic])=>{const x=el('button');x.type='button';x.innerHTML='<i class="fa-solid '+ic+'"></i> '+t;
+  const l=(ST.rev&&ST.rev[deck[idx].id]?.l)||0;
+  const nl=k=='again'?0:k=='hard'?Math.max(1,l-1):k=='good'?Math.min(6,l+1):Math.min(6,l+2);
+  x.title=dayText(SRS_IV[nl]);x.onclick=()=>rateCurrent(k,scored);b.append(x)})}
+function rateCurrent(k,scored){const c=deck[idx],l=(ST.rev&&ST.rev[c.id]?.l)||0;
+ const nl=k=='again'?0:k=='hard'?Math.max(1,l-1):k=='good'?Math.min(6,l+1):Math.min(6,l+2),iv=SRS_IV[nl];
+ ST.rev=ST.rev||{};ST.rev[c.id]={l:nl,d:dayAgo(-iv)};saveStats();drawDue();drawProgress();
+ $('stRate').hidden=true;setNext(true);
+ if(!scored){if(k=='again'){score(false);markMiss(c)}else{score(true);hit();clearMiss(c)}}
+ else if(k=='again')markMiss(c);else clearMiss(c);
+ if(k=='again'&&!deck.slice(idx+1).some(x=>x.id==c.id))deck.push(c);
+ toast(k=='again'?'Added again to this session':iv?'Next review in '+iv+' day'+(iv>1?'s':''):'Due again today')}
 function confetti(){if(!SET.confetti||calm.matches)return;for(let i=0;i<50;i++){const d=el('i',null,'conf');
  d.style.cssText='left:'+Math.random()*97+'%;background:'+['#81b64c','#ffe34d','#e56b5f','#4a9fe0'][i%4]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+Math.random()*.3+'s';
  document.body.append(d);setTimeout(()=>d.remove(),3300)}}
 function setNext(ok){$('stNext').textContent=!ok?'Skip':idx==deck.length-1?'Finish':'Next'}
 function win(t){setNext(true);feedback(true,t);confetti();ding();score(true);hit();finish(null)}
-function finish(t){if(t!=null){$('stFb').textContent=t;$('stFb').className='fb'}const c=deck[idx];if(c.x){$('stAns').textContent=c.x;$('stAns').hidden=false}}
+function finish(t){if(t!=null){$('stFb').textContent=t;$('stFb').className='fb'}const c=deck[idx];if(c.x){$('stAns').textContent=c.x;$('stAns').hidden=false}showRate(true)}
 function startStudy(l){deck=l;idx=0;show('study');showCard()}
 function showCard(){clearTimeout(timer);busy=false;const c=deck[idx],b=$('stBody');b.textContent='';
- $('stFb').textContent='';$('stFb').className='fb';$('stAns').hidden=true;$('stBoard').querySelector('.mark')?.remove();replay($('stSplit'),'enter');$('stBoard').querySelector('button')?.parentElement.remove();
+ $('stFb').textContent='';$('stFb').className='fb';$('stAns').hidden=true;$('stRate').hidden=true;$('stBoard').querySelector('.mark')?.remove();replay($('stSplit'),'enter');$('stBoard').querySelector('button')?.parentElement.remove();
  $('stCount').textContent='Card '+(idx+1)+' of '+deck.length+' · '+KIND[c.type];$('stQ').textContent=c.q;
  $('stPrev').disabled=idx==0;setNext(false);
  const hasB=c.type!='question';$('stBoardCol').hidden=!hasB;$('stSplit').classList.toggle('solo',!hasB);
@@ -1050,9 +1107,7 @@ function showCard(){clearTimeout(timer);busy=false;const c=deck[idx],b=$('stBody
  else if(c.mode=='choice'){c.opts.forEach((o,i)=>{const k=el('button',o,'choice');k.onclick=()=>{
    if(i==c.correct){k.classList.add('ok');[...b.children].forEach(x=>x.disabled=true);win('✓ Correct!')}
    else{k.classList.add('no');k.disabled=true;feedback(false,'✕ Incorrect. Try again.')}};b.append(k)})}
- else{const k=el('button','Show answer');k.onclick=()=>{k.remove();$('stAns').textContent=c.a+(c.x?'\n\n'+c.x:'');$('stAns').hidden=false;
-  const r=el('div',null,'row'),y=el('button','✓ I got it right'),n=el('button','✕ I got it wrong');
-  y.onclick=()=>{setNext(true);feedback(true,'✓ Correct!');confetti();ding();score(true);hit()};n.onclick=()=>{setNext(false);feedback(false,'✕ You\'ll get it next time..')};r.append(y,n);b.append(r)};b.append(k)}}
+ else{const k=el('button','Show answer');k.onclick=()=>{k.remove();$('stAns').textContent=c.a+(c.x?'\n\n'+c.x:'');$('stAns').hidden=false;showRate(false)};b.append(k)}}
 $('stPrev').onclick=()=>{idx--;showCard()};
 $('stNext').onclick=()=>{if(idx<deck.length-1){idx++;showCard()}else $('stExit').click()};
 $('stExit').onclick=()=>{clearTimeout(timer);show('home');renderHome()};
@@ -1183,9 +1238,10 @@ const getOwner=()=>{try{return localStorage.getItem(OWN)||''}catch(e){return ''}
 const setOwner=v=>{try{v?localStorage.setItem(OWN,v):localStorage.removeItem(OWN)}catch(e){}};
 function flushPush(){clearTimeout(pushT);if(!ACCT.user||!FS||!Object.keys(pushBuf).length)return Promise.resolve();const b=JSON.parse(JSON.stringify(pushBuf));pushBuf={};return FS.collection('users').doc(ACCT.user.uid).set(b,{merge:true}).catch(()=>{})}
 function pushUser(o){if(ACCT.mode!='firebase'||!ACCT.user||!FS)return;Object.assign(pushBuf,o);clearTimeout(pushT);pushT=setTimeout(flushPush,500)}
-const normStats=o=>({days:Array.isArray(o.days)?o.days:[],right:+o.right||0,wrong:+o.wrong||0,best:+o.best||0});
-const mergeStats=(a,b)=>{a=normStats(a);b=normStats(b);return{days:[...new Set([...a.days,...b.days])].sort().slice(-400),right:a.right+b.right,wrong:a.wrong+b.wrong,best:Math.max(a.best,b.best)}};
-function wipeLocal(){decks=[];dpend.clear();dLocal();fr=[];notes=[];npending.clear();nSaveLocal();drawNotes();cards=[];pending.clear();savePending();localSave();ST={days:[],right:0,wrong:0,best:0};try{localStorage.removeItem('chessflash.stats');localStorage.removeItem('chessflash.streak')}catch(e){}drawStreak()}
+const normStats=o=>({days:Array.isArray(o.days)?o.days:[],right:+o.right||0,wrong:+o.wrong||0,best:+o.best||0,
+ rev:o&&o.rev&&typeof o.rev=='object'&&!Array.isArray(o.rev)?o.rev:{},missed:o&&o.missed&&typeof o.missed=='object'&&!Array.isArray(o.missed)?o.missed:{}});
+const mergeStats=(a,b)=>{a=normStats(a);b=normStats(b);return{days:[...new Set([...a.days,...b.days])].sort().slice(-400),right:a.right+b.right,wrong:a.wrong+b.wrong,best:Math.max(a.best,b.best),rev:{...a.rev,...b.rev},missed:{...a.missed,...b.missed}}};
+function wipeLocal(){decks=[];dpend.clear();dLocal();fr=[];notes=[];npending.clear();nSaveLocal();drawNotes();cards=[];pending.clear();savePending();localSave();ST={days:[],right:0,wrong:0,best:0,rev:{},missed:{}};try{localStorage.removeItem('chessflash.stats');localStorage.removeItem('chessflash.streak')}catch(e){}drawStreak()}
 function cardsHandler(c){let first=true;return s=>{
  const remote=s.docs.map(d=>{try{const x=JSON.parse(d.data().json);return valid(x)?x:null}catch(e){return null}}).filter(Boolean);
  if(s.metadata?.fromCache)return;
@@ -1608,7 +1664,7 @@ function pubTile(r){const cell=el('div',null,'cell'),t=el('div',null,'tile'),isD
   if(isD)ib('fa-sort','Change card order',()=>openOrder(own));
   ib('fa-pen','Edit',()=>isD?openDeck(own):openEditor(own.type,own,true));
   ib('fa-trash','Delete',()=>{sure(row.lastElementChild,'',()=>{isD?delDeck(own.id):delCard(own.id);refreshDiscSoon()})});
- }
+ }else{const sv=el('button');sv.innerHTML='<i class="fa-solid fa-download"></i> Save';sv.onclick=()=>saveCopies(isD?((pl&&pl.cards)||[]):pl&&valid(pl)?[pl]:[],isD?pl&&pl.name:null,isD?pl&&pl.desc:'');row.append(sv)}
  t.append(row);cell.append(t);return cell}
 async function loadDisc(force){const a=$('dcList'),b=$('dcCards'),m=$('dcMsg');
  if(!FS){m.textContent=ACCT.mode=='firebase'?'Loading…':'Discover works on the live website.';return}
