@@ -211,7 +211,7 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 </div>
 <div id="all" class="grid"></div>
 <h2>Share or back up</h2>
-<div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button><button id="showPgn">Import PGN / FEN</button><button id="dlBackup">Download backup</button><button id="upBackup">Load backup file</button><input id="backupFile" type="file" accept=".json,application/json" hidden><button id="resSamples" hidden>Restore example cards</button></div>
+<div class="row"><button id="copyAll">Copy my cards as a code</button><button id="showImport">Import a code</button><button id="showPgn">Import PGN / FEN</button><button id="dlBackup">Download backup</button><button id="upBackup">Load backup file</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 <div id="importBox" hidden style="margin-top:10px"><textarea id="importText" rows="3" placeholder="Paste a ChessFlash code here"></textarea><div class="row" style="margin-top:8px"><button id="doImport" class="p">Import cards</button></div></div>
 <div id="pgnBox" hidden style="margin-top:10px"><p class="note" style="margin:0 0 6px">Paste PGN games (creates one puzzle per game from its final move) or FEN positions (one per line). A FEN line can also be written as <code>Question | FEN | Answer | Explanation</code>.</p><textarea id="pgnText" rows="5" placeholder="[Event &quot;Example&quot;]&#10;1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#&#10;&#10;6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"></textarea><div class="row" style="margin-top:8px"><button id="doPgn" class="p">Import PGN / FEN</button></div></div>
 <p id="homeMsg" class="note" role="status"></p><p class="note"><span id="saveNote"></span> <button id="noteSign" class="linkbtn" hidden>Sign up or log in</button></p>
@@ -663,10 +663,6 @@ body.studying .mnav{display:none}
 const $=id=>document.getElementById(id);
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 const NAMES={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
-const SAMPLES=[
-{id:'s1',type:'question',q:'What is the opening called when Black answers 1. e4 with c6?',mode:'choice',opts:['Sicilian Defense','Caro-Kann Defense','French Defense','Scandinavian Defense'],correct:1,x:'1. e4 c6 is the Caro-Kann. Black prepares ...d5 without blocking the light-squared bishop.'},
-{id:'s2',type:'board',fen:'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR',turn:'b',q:'White threatens Qxf7#. What is the best move for Black?',mode:'choice',opts:['Nf6','g6','d6','a6'],correct:1,x:'g6 blocks the threat and attacks the queen. Nf6?? loses to Qxf7#.'},
-{id:'s3',type:'puzzle',fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1',turn:'w',q:'Find mate in 1.',line:['d1d8'],x:'Back rank mate. Black\'s own pawns trap the king.'}];
 const KIND={question:'Question',board:'Chess board',puzzle:'Interactive puzzle'};
 const ADMIN_USER='kielgd';
 const isCreator=u=>!!u&&String(u.username||'').toLowerCase()==ADMIN_USER;
@@ -674,15 +670,12 @@ const hammerIcon=()=>{const i=el('i',null,'fa-solid fa-hammer creator');i.title=
 const appendCreator=(box,un)=>{if(String(un||'').toLowerCase()!=ADMIN_USER)return;box.append(document.createTextNode(' '),hammerIcon())};
 let cards=[],col=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const LS='chessflash.cards',SD='chessflash.samplesdel';
-let pending=new Set(),sdel=new Set();
+const LS='chessflash.cards';
+let pending=new Set();
 try{pending=new Set(JSON.parse(localStorage.getItem('chessflash.pending'))||[])}catch(e){}
-try{sdel=new Set(JSON.parse(localStorage.getItem(SD))||[])}catch(e){}
 function savePending(){try{localStorage.setItem('chessflash.pending',JSON.stringify([...pending]))}catch(e){}}
-function saveSamples(){try{localStorage.setItem(SD,JSON.stringify([...sdel]))}catch(e){}}
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(cards))}catch(e){}}
 try{cards=(JSON.parse(localStorage.getItem(LS))||[]).filter(valid)}catch(e){}
-const liveSamples=()=>SAMPLES.filter(c=>!sdel.has(c.id));
 
 function toMap(p){const m={};p.split('/').forEach((row,r)=>{let f=0;for(const ch of row){if(/\d/.test(ch))f+=+ch;else m['abcdefgh'[f++]+(8-r)]=ch}});return m}
 function toPlace(m){const rows=[];for(let r=8;r>0;r--){let s='',e=0;for(const f of 'abcdefgh'){const p=m[f+r];if(p){s+=(e||'')+p;e=0}else e++}rows.push(s+(e||''))}return rows.join('/')}
@@ -761,25 +754,25 @@ addEventListener('keydown',e=>{if(e.key=='Escape')closeMenu()});addEventListener
 let off=new Set(),selecting=false;
 try{off=new Set(JSON.parse(localStorage.getItem('chessflash.off'))||[])}catch(e){}
 function saveOff(){try{localStorage.setItem('chessflash.off',JSON.stringify([...off]))}catch(e){}}
-const allCards=()=>[...cards,...liveSamples()];
+const allCards=()=>[...cards];
 function syncSel(){const n=shownCards().filter(c=>!off.has(c.id)).length;
  $('selCount').textContent=n+(n==1?' card':' cards');$('studyBtn').disabled=!n}
-function tile(c,own,del=false){const cell=el('div',null,'cell'+(own||del?' own':''));
+function tile(c,own=true){const cell=el('div',null,'cell own');
  const t=el('div',null,'tile'+(off.has(c.id)?' off':''));
  const l=el(selecting?'label':'div',null,'pickrow'),k=el('input');k.type='checkbox';k.checked=!off.has(c.id);
  k.onchange=()=>{k.checked?off.delete(c.id):off.add(c.id);t.classList.toggle('off',!k.checked);saveOff();syncSel()};
- l.append(k,document.createTextNode(KIND[c.type]));if(!own)l.append(el('span','Example'));
- else{if(c.vis&&c.vis!='private')l.append(visBadge(c.vis));
-  const can=canShare()&&c.vis&&c.vis!='private';
-  l.append(dotsBtn([['fa-share-nodes','Share',()=>can?shareLink(linkFor('card',c.id)):toast('Set this card to Public or Unlisted to share it.')]]))}
+ l.append(k,document.createTextNode(KIND[c.type]));
+ if(c.vis&&c.vis!='private')l.append(visBadge(c.vis));
+ const can=canShare()&&c.vis&&c.vis!='private';
+ l.append(dotsBtn([['fa-share-nodes','Share',()=>can?shareLink(linkFor('card',c.id)):toast('Set this card to Public or Unlisted to share it.')]]));
  t.append(l,el('b',c.q));
  const r=el('div',null,'row'),s=el('button','Study');s.onclick=()=>startStudy([c]);r.append(s);
  const e=el('button',own?'Edit':'Customize');e.onclick=()=>openEditor(c.type,c,own);r.append(e);
  t.append(r);
- if(own||del){const rm=()=>del?delSample(c.id):delCard(c.id);
+ {const rm=()=>delCard(c.id);
    const mk=cls=>{const b=el('button',null,'swdel '+cls);b.innerHTML='<i class="fa-solid fa-trash"></i><span>Delete</span>';b.setAttribute('aria-label','Delete card');b.onclick=rm;return b};
   const st=el('button',null,'sidetrash');st.innerHTML='<i class="fa-solid fa-trash"></i>';st.setAttribute('aria-label','Delete card');st.onclick=rm;
-  cell.append(mk('l'),mk('r'),t,st);swipe(cell,t)}else cell.append(t);
+  cell.append(mk('l'),mk('r'),t,st);swipe(cell,t)}
  return cell}
 function swipe(cell,t,can=()=>!selecting){const W=92;let sx=0,sy=0,base=0,pos=0,mode=null,id=-1,sup=false;
  const set=(x,anim)=>{pos=x;t.style.transition=anim?'':'none';t.style.translate=x+'px 0';if(x)cell.dataset.dir=x>0?'l':'r'};
@@ -800,9 +793,6 @@ let toastT=0;
 function toast(msg,undo){const t=$('toast');$('toastT').textContent=msg;$('toastB').hidden=!undo;$('toastB').onclick=()=>{t.hidden=true;undo&&undo()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
 async function delCard(id){const i=cards.findIndex(c=>c.id==id);if(i<0)return;const c=cards[i];await remove(id);
  toast('Card deleted',()=>{cards.splice(Math.min(i,cards.length),0,c);persist(c);renderHome()})}
-function delSample(id){if(sdel.has(id))return;sdel.add(id);off.delete(id);saveSamples();saveOff();renderHome();
- toast('Example card deleted',()=>{sdel.delete(id);saveSamples();renderHome()})}
-$('resSamples').onclick=()=>{sdel.clear();saveSamples();renderHome();toast('Example cards restored')};
 const F={type:'all',deck:'',missed:false,due:false};
 function matchFilter(c){if(F.type!='all'&&c.type!=F.type)return false;
  if(F.deck){const d=decks.find(x=>x.id==F.deck);if(!d||!d.ids.includes(c.id))return false}
@@ -826,7 +816,7 @@ $('reviewBtn').onclick=()=>{const l=shuffle(dueCards(shownCards().filter(c=>!off
  if(l.length)startStudy(l)};
 function renderHome(){const m=$('all');m.textContent='';
  m.classList.toggle('selecting',selecting);$('selAll').hidden=$('selNone').hidden=!selecting;$('selMode').textContent=selecting?'Done':'Select';$('selMode').classList.toggle('p',selecting);
- drawFilters();cards.filter(matchFilter).forEach(c=>m.append(tile(c,true)));liveSamples().filter(matchFilter).forEach(c=>m.append(tile(c,false,true)));$('resSamples').hidden=!sdel.size;syncSel();drawDue();
+ drawFilters();cards.filter(matchFilter).forEach(c=>m.append(tile(c)));syncSel();drawDue();
  const fb=ACCT.mode=='firebase';
  $('saveNote').textContent=fb&&ACCT.user?'Your cards are saved to your account.':col?'Your cards are saved to your Claude account and are private to you.':'Your cards are only saved in this browser.'+(fb?' Sign in to keep them safe.':'');
  $('noteSign').hidden=!(fb&&!ACCT.user);renderDecks();schedPub()}
