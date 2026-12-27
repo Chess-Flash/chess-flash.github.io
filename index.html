@@ -158,7 +158,7 @@ header{display:flex;align-items:center;gap:8px;max-width:1000px;margin:auto;padd
 main{max-width:1000px;margin:auto;padding:4px 16px 165px}
 </style>
 <header><button class="logo" id="logoHome" type="button" aria-label="ChessFlash home" title="Home"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="13" y="4" width="28" height="36" rx="7" fill="#b9cf98" transform="rotate(12 27 22)"/><g class="front"><rect x="6" y="6" width="30" height="38" rx="7" fill="#4f7d2d"/><path d="M24.500 11 12 28h8.500l-2.500 12L30.500 23H22z" fill="#ffe34d" stroke="#2f4d18" stroke-width="1.5" stroke-linejoin="round"/></g></svg><span>Chess<em>Flash</em></span></button>
-<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnAdmin" class="ib" aria-label="Admin panel" title="Admin panel" hidden><i class="fa-solid fa-hammer"></i></button><button id="btnTour" class="ib" aria-label="Walkthrough" title="Walkthrough"><i class="fa-solid fa-circle-question"></i></button><button id="btnMsg" class="ib" aria-label="Messages" title="Messages"><i class="fa-solid fa-bullhorn"></i><b class="dot" id="msgDot" hidden></b></button><button id="btnFb" class="ib" aria-label="Feedback" title="Feedback"><i class="fa-solid fa-comment-dots"></i></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
+<button id="streak" class="streak" aria-label="Streak and progress"></button><button id="btnAdmin" class="ib" aria-label="Admin panel" title="Admin panel" hidden><i class="fa-solid fa-hammer"></i></button><button id="btnMsg" class="ib" aria-label="Messages" title="Messages"><i class="fa-solid fa-bullhorn"></i><b class="dot" id="msgDot" hidden></b></button><button id="btnFb" class="ib" aria-label="Feedback" title="Feedback"><i class="fa-solid fa-comment-dots"></i></button><button id="btnLog" class="ib" aria-label="Update log" title="Update log"><i class="fa-solid fa-clock-rotate-left"></i><b class="dot" hidden></b></button><button id="btnSet" class="ib" aria-label="Settings" title="Settings"><i class="fa-solid fa-gear"></i></button></header>
 <main>
 <style>
 .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
@@ -170,7 +170,8 @@ h1{font-size:28px;margin:0;line-height:1.2}h2{font-size:14px;color:var(--mut);ma
 .empty{color:var(--mut);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center}
 .note{color:var(--mut);font-size:14px}
 .hero{flex-direction:column;text-align:center;gap:18px;margin:24px 0 30px}
-button.big{font-size:24px;padding:18px 34px;border-radius:999px;width:min(100%,360px);box-shadow:0 6px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .15s,box-shadow .15s}
+.heroBtns{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(100%,360px)}
+button.big{font-size:24px;padding:18px 34px;border-radius:999px;width:100%;flex:none;box-shadow:0 6px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .15s,box-shadow .15s}
 button.big:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 0 color-mix(in srgb,var(--acc) 60%,#000)}
 button.big:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
 button.big small{font-size:15px;font-weight:500;margin-left:6px}
@@ -191,23 +192,13 @@ button.big small{font-size:15px;font-weight:500;margin-left:6px}
 .tilemenu button{display:flex;gap:9px;align-items:center;text-align:left;border:0;background:none;padding:9px 11px;font-weight:600}
 .tilemenu button:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .tilemenu i{color:var(--acc);width:18px;text-align:center}
-#tour{position:fixed;inset:0;z-index:60;pointer-events:none}
-#tourSpot{position:fixed;z-index:61;border:3px solid var(--acc);border-radius:14px;box-shadow:0 0 0 9999px #0009,0 0 0 6px color-mix(in srgb,var(--acc) 28%,transparent);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s;animation:fade .2s}
-#tourCard{position:fixed;z-index:62;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #0008;padding:16px;width:min(360px,calc(100vw - 24px));pointer-events:auto;animation:pop .3s both}
-#tourCard h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
-#tourCard p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--mut)}
-#tourCard p b{color:var(--text)}
-#tourCard .row{justify-content:space-between;align-items:center;margin-top:10px}
-#tourDots{display:flex;gap:5px;align-items:center}
-#tourDots i{width:7px;height:7px;border-radius:50%;background:var(--line);display:block}
-#tourDots i.on{background:var(--acc)}
 @keyframes rise{from{opacity:0;translate:0 14px}}
 </style>
 <section id="home">
 <div id="msgBanner" hidden><i class="fa-solid fa-hammer creator"></i><span id="msgBannerT"></span><button id="msgBannerRead" class="p">Read</button><button id="msgBannerX" aria-label="Dismiss">✕</button></div>
 <div id="verifyBar" hidden><i class="fa-solid fa-envelope-circle-check"></i><span id="verifyT">Please verify your email address.</span><button id="verifySend">Resend</button><button id="verifyDone" class="p">I've verified</button></div>
 <div class="hero" id="hHero"><h1>Learn chess, one card at a time</h1>
-<div class="row" style="justify-content:center"><button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button><button id="reviewBtn" class="big" hidden><i class="fa-solid fa-clock-rotate-left"></i> Review due <small id="dueCount"></small></button></div></div>
+<div class="heroBtns"><button id="studyBtn" class="p big"><i class="fa-solid fa-bolt"></i> Study <small id="selCount"></small></button><button id="reviewBtn" class="p big" hidden><i class="fa-solid fa-clock-rotate-left"></i> Review due <small id="dueCount"></small></button></div></div>
 <p id="streakNote" class="note" style="text-align:center;margin:-14px 0 20px"></p>
 <div class="seg" id="hSeg" role="tablist"><button data-v="cards" class="on">Cards</button><button data-v="decks">Decks</button></div>
 <div id="vCards">
@@ -449,11 +440,6 @@ section:not([hidden]){animation:rise .3s backwards}
 <button class="tab" data-tab="profile"><span class="ti" id="tabAva"><i class="fa-solid fa-user"></i></span>Profile</button>
 </nav>
 <div id="toast" class="toast" role="status" hidden><span id="toastT"></span><button id="toastB">Undo</button></div>
-<div id="tour" hidden><div id="tourSpot"></div><div id="tourCard" role="dialog" aria-modal="true" aria-label="Walkthrough">
-<h3><span id="tourT"></span><button data-close aria-label="Close walkthrough">✕</button></h3>
-<p id="tourP"></p>
-<div class="row"><div id="tourDots"></div><div class="row" style="gap:6px;margin:0"><button id="tourTry" hidden>Try it</button><button id="tourSkip">Skip</button><button id="tourBack">Back</button><button id="tourNext" class="p">Next</button></div></div>
-</div></div>
 <div id="ovSet" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="Settings">
 <h3><span>Settings</span><button data-close aria-label="Close">✕</button></h3>
 <div class="set"><div><b>Sound</b><small>Soft ding on correct answers</small></div><button id="tgSound" class="tg" aria-label="Sound" aria-pressed="true"></button></div>
@@ -1826,46 +1812,6 @@ function drawRail(){const s=streak();$('rStreak').textContent=s.count;$('rStreak
 $('rStudy').onclick=()=>{goHome();setView('cards');$('studyBtn').click()};
 $('rNew').onclick=()=>{clearHash();show('pick')};
 $('rDisc').onclick=()=>{goHome();show('disc');loadDisc()};
-
-/* guided walkthrough for new users (replay with the ? button) */
-const TOURKEY='chessflash.tour';
-const TOUR=[
- {sel:'#hHero',t:'Welcome to ChessFlash',p:'<b>Learn chess, one card at a time.</b> This quick tour shows you what to do: make your own flashcards, study them, build decks and keep a daily streak. Tap <b>Next</b> to follow along.'},
- {sel:'.tab[data-tab=create]',t:'1. Make your first card',p:'Tap <b>Create</b> and choose <b>Question</b>, <b>Chess board</b> or <b>Interactive puzzle</b>. Write your question and answer (or choices and the correct one), then tap <b>Save card</b>. You can also paste PGN games or FEN lines with <b>Import PGN / FEN</b> on Home.',try:['Open Create',()=>{closeTour();show('pick')}]},
- {sel:'#studyBtn',t:'2. Study your cards',p:'Tap <b>Study</b> to shuffle and review your cards. Solve multiple-choice and puzzle cards on the board, or reveal the answer and judge yourself. Correct answers build your <b>daily streak</b>.'},
- {sel:()=>!$('reviewBtn').hidden?'#reviewBtn':'#fBar',t:'3. Rate and review later',p:'After each card, rate <b>Again / Hard / Good / Easy</b>. ChessFlash brings cards back right before you forget them — tap <b>Review due</b> for a quick session. Use <b>Missed only</b> and <b>Due only</b> to filter your cards.'},
- {sel:'#hSeg button[data-v=decks]',t:'4. Group cards into decks',p:'Switch to <b>Decks</b> and tap <b>New deck</b> to make a playlist of cards. The <b>⋮</b> menu lets you <b>Order</b> cards or <b>Share</b> the deck with a link.'},
- {sel:'#mDisc',t:'5. Discover and share',p:'Tap <b>Discover</b> to try or save public decks. Cards and decks with a <b>⋮</b> menu can be <b>Shared</b> — and you can back up your whole collection from Home.',try:['Open Discover',()=>{closeTour();show('disc');loadDisc()}]},
- {sel:'#streak',t:'6. Account and streak',p:'Sign up with a <b>username, email and password</b> to sync your cards across devices (verify your email from your inbox). Tap your streak or <b>Settings</b> for progress, sound, confetti and theme.'},
- {sel:'#hHero',t:'You’re all set!',p:'Make a card, study it, and come back tomorrow to keep your streak alive. Tap the <b>?</b> in the top bar any time to replay this walkthrough.'}
-];
-let TI=0;
-function drawTour(){const s=TOUR[TI],t=typeof s.sel=='function'?document.querySelector(s.sel()):document.querySelector(s.sel);
- $('tourT').textContent=s.t;$('tourP').innerHTML=s.p;
- $('tourBack').hidden=TI==0;$('tourNext').textContent=TI==TOUR.length-1?'Finish':'Next';
- $('tourTry').hidden=!s.try;if(s.try){$('tourTry').textContent=s.try[0];$('tourTry').onclick=s.try[1]}
- $('tourDots').textContent='';TOUR.forEach((_,i)=>$('tourDots').append(el('i',null,i==TI?'on':'')));
- const spot=$('tourSpot'),card=$('tourCard'),r=t&&t.getBoundingClientRect();
- if(r&&r.width>2&&r.height>2)spot.style.cssText='left:'+Math.max(0,r.left-6)+'px;top:'+Math.max(0,r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px;border-width:3px;box-shadow:0 0 0 9999px #0009,0 0 0 6px color-mix(in srgb,var(--acc) 28%,transparent)';
- else spot.style.cssText='left:0;top:0;width:100vw;height:100vh;border-width:0;box-shadow:none';
- const cw=card.offsetWidth||340,ch=card.offsetHeight||220;
- let left=r&&r.width>2?Math.min(Math.max(12,r.left+r.width/2-cw/2),innerWidth-cw-12):(innerWidth-cw)/2;
- let top=r&&r.height>2?r.bottom+16:(innerHeight-ch)/2;
- if(top+ch>innerHeight-12)top=Math.max(12,(r&&r.height>2?r.top-ch-16:(innerHeight-ch)/2));
- card.style.left=Math.max(12,left)+'px';card.style.top=top+'px';
- card.querySelector('[data-close]').onclick=closeTour}
-function startTour(){TI=0;goHome();setView('cards');$('tour').hidden=false;drawTour();$('tourNext').focus()}
-function closeTour(){if($('tour').hidden)return;$('tour').hidden=true;try{localStorage.setItem(TOURKEY,'1')}catch(e){}}
-$('btnTour').onclick=startTour;
-$('tourNext').onclick=()=>{if(TI==TOUR.length-1)closeTour();else{TI++;drawTour()}};
-$('tourBack').onclick=()=>{if(TI>0){TI--;drawTour()}};
-$('tourSkip').onclick=closeTour;
-addEventListener('resize',()=>{if(!$('tour').hidden)drawTour()});
-addEventListener('keydown',e=>{if(!$('tour').hidden&&e.key=='Escape')closeTour()});
-function maybeTour(){let seen='';try{seen=localStorage.getItem(TOURKEY)||''}catch(e){}
- if(seen=='1'||!$('ovWarn').hidden||!$('ovUn').hidden||!$('user').hidden||!$('shared').hidden)return;
- startTour()}
-setTimeout(maybeTour,1200);
 
 renderHome();drawStreak();startAuth();
 window.claude?.hot?.snapshot?.(()=>({view:['home','pick','editor','study'].find(s=>!$(s).hidden),D:D&&{...D,q:$('fQ').value,a:$('fA').value,x:$('fX').value,mode:$('fMode').value,fen:D.type=='board'||(D.type=='puzzle'&&!rec)?toPlace(EB.map):D.fen},title:$('edTitle').textContent}));
